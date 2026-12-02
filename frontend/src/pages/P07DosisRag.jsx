@@ -1,0 +1,215 @@
+import { useEffect, useState } from "react";
+import { apiRequest } from "../api/client";
+
+export default function P07DosisRag() {
+  const [casos, setCasos] = useState([]);
+  const [medicamentos, setMedicamentos] = useState([]);
+  const [casoId, setCasoId] = useState("");
+  const [dosisRefId, setDosisRefId] = useState("");
+  const [pesoKg, setPesoKg] = useState("4.0");
+  const [calculo, setCalculo] = useState(null);
+
+  const [pregunta, setPregunta] = useState("");
+  const [mensajes, setMensajes] = useState([]);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    Promise.all([apiRequest("/casos"), apiRequest("/medicamentos")])
+      .then(([casosData, medsData]) => {
+        setCasos(casosData);
+        if (casosData.length > 0) setCasoId(casosData[0].id);
+        setMedicamentos(medsData);
+        const firstMedWithRef = medsData.find((m) => m.dosis_referencia?.length > 0);
+        if (firstMedWithRef) setDosisRefId(String(firstMedWithRef.dosis_referencia[0].id));
+      })
+      .catch((err) => setError(err.message));
+  }, []);
+
+  useEffect(() => {
+    if (!casoId) return;
+    apiRequest(`/casos/${casoId}/chat`)
+      .then(setMensajes)
+      .catch((err) => setError(err.message));
+  }, [casoId]);
+
+  async function handleCalcularDosis(e) {
+    e.preventDefault();
+    setError("");
+    try {
+      const res = await apiRequest("/dosis/calcular", {
+        method: "POST",
+        body: JSON.stringify({
+          caso_id: casoId,
+          dosis_referencia_id: Number(dosisRefId),
+          peso_kg: pesoKg,
+        }),
+      });
+      setCalculo(res);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleEnviarPregunta(e) {
+    e.preventDefault();
+    if (!casoId || !pregunta.trim()) return;
+    setError("");
+    try {
+      await apiRequest(`/casos/${casoId}/chat`, {
+        method: "POST",
+        body: JSON.stringify({ pregunta }),
+      });
+      setPregunta("");
+      const updated = await apiRequest(`/casos/${casoId}/chat`);
+      setMensajes(updated);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  return (
+    <div>
+      <h1 style={{ fontSize: 22, marginBottom: 14 }}>
+        P07 · Calculadora de Dosis (Decimal) y Chat RAG Citado
+      </h1>
+
+      {error && (
+        <div className="alert alert-danger" role="alert">
+          {error}
+        </div>
+      )}
+
+      <div className="field" style={{ maxWidth: 420 }}>
+        <label htmlFor="p07-caso">Caso clínico activo</label>
+        <select id="p07-caso" value={casoId} onChange={(e) => setCasoId(e.target.value)}>
+          {casos.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.tipo.toUpperCase()} · {c.peso_kg ?? "s/p"} kg · {new Date(c.creado_en).toLocaleDateString()}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
+          gap: 18,
+        }}
+      >
+        <section className="card">
+          <h2 style={{ fontSize: 16, marginBottom: 10 }}>Calculadora Determinista (0.1 – 15.0 kg)</h2>
+          <form onSubmit={handleCalcularDosis}>
+            <div className="field">
+              <label htmlFor="p07-med">Medicamento y vía (referencia)</label>
+              <select
+                id="p07-med"
+                value={dosisRefId}
+                onChange={(e) => setDosisRefId(e.target.value)}
+              >
+                {medicamentos.flatMap((m) =>
+                  (m.dosis_referencia || []).map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {m.nombre_comercial} ({r.via}: {r.dosis_min}–{r.dosis_max} {r.unidad})
+                    </option>
+                  ))
+                )}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="p07-peso">Peso felino (kg)</label>
+              <input
+                id="p07-peso"
+                type="number"
+                step="0.01"
+                min="0.1"
+                max="15.0"
+                required
+                value={pesoKg}
+                onChange={(e) => setPesoKg(e.target.value)}
+              />
+            </div>
+            <button type="submit" className="btn btn-brand" disabled={!casoId || !dosisRefId}>
+              Calcular dosis exacta
+            </button>
+          </form>
+
+          {calculo && (
+            <div className="alert alert-ok" style={{ marginTop: 14 }}>
+              <div>
+                <strong>{calculo.medicamento}</strong> ({calculo.via})
+              </div>
+              <div>
+                Rango: <strong>{calculo.resultado_min_mg} – {calculo.resultado_max_mg} mg</strong>
+                {calculo.resultado_min_ml && (
+                  <> ({calculo.resultado_min_ml} – {calculo.resultado_max_ml} mL)</>
+                )}
+              </div>
+              <div style={{ fontSize: 12, marginTop: 4 }}>{calculo.alerta_sag}</div>
+            </div>
+          )}
+        </section>
+
+        <section className="card">
+          <h2 style={{ fontSize: 16, marginBottom: 10 }}>Chat RAG Documental (Umbral &ge; 0.75)</h2>
+          <div
+            style={{
+              maxHeight: 280,
+              overflowY: "auto",
+              border: "1px solid var(--border)",
+              borderRadius: 10,
+              padding: 12,
+              marginBottom: 12,
+              background: "#f8fafc",
+            }}
+          >
+            {mensajes.length === 0 ? (
+              <p style={{ color: "var(--ink-secondary)", fontSize: 13 }}>
+                Consulta sobre fichas publicadas del manual clínico.
+              </p>
+            ) : (
+              mensajes.map((m) => (
+                <div key={m.id} style={{ marginBottom: 10 }}>
+                  <strong>{m.autor === "usuario" ? "Tú" : "VetAssist RAG"}:</strong>{" "}
+                  <span>{m.contenido}</span>
+                  {m.sin_respaldo && (
+                    <div>
+                      <span className="badge badge-warning">Sin respaldo documental suficiente</span>
+                    </div>
+                  )}
+                  {m.citas?.length > 0 && (
+                    <div style={{ fontSize: 12, color: "var(--ink-secondary)", marginTop: 2 }}>
+                      Citas:{" "}
+                      {m.citas
+                        .map((c) => `#${c.fragmento_id} ${c.fuente} p.${c.pagina} (${c.similitud})`)
+                        .join(" · ")}
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+
+          <form onSubmit={handleEnviarPregunta} style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <input
+              aria-label="Pregunta clínica RAG"
+              style={{
+                flex: "1 1 200px",
+                minHeight: 44,
+                padding: "10px 12px",
+                borderRadius: 10,
+                border: "1.5px solid var(--border)",
+              }}
+              value={pregunta}
+              onChange={(e) => setPregunta(e.target.value)}
+              placeholder="Ej. ¿Qué signos presenta la obstrucción uretral felina?"
+            />
+            <button type="submit" className="btn btn-brand" disabled={!casoId}>
+              Consultar
+            </button>
+          </form>
+        </section>
+      </div>
+    </div>
+  );
+}

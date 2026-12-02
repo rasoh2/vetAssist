@@ -1,0 +1,231 @@
+{
+  "ai_provider_mode": "gemini",
+  "embedding_model": "gemini-embedding-001-1536",
+  "generation_model": "gemini-flash-lite-latest",
+  "threshold": 0.75,
+  "total": 20,
+  "passed": 19,
+  "accuracy_pct": 95.0,
+  "results": [
+    {
+      "id": "Q01",
+      "espera_respaldo": true,
+      "tiene_respaldo": true,
+      "ok": true,
+      "elapsed_ms": 3225.0,
+      "citas_count": 1,
+      "top_similitud": 0.8747,
+      "top_pagina": "142",
+      "respuesta_preview": "Los factores de riesgo principales del FLUTD en gatos son: edad de 2 a 5 años, ser macho castrado, deshidratación, obesidad y estrés (cistitis idiopática) [fragmento_id=1, p.142]."
+    },
+    {
+      "id": "Q02",
+      "espera_respaldo": true,
+      "tiene_respaldo": true,
+      "ok": true,
+      "elapsed_ms": 2595.3,
+      "citas_count": 2,
+      "top_similitud": 0.7989,
+      "top_pagina": "142",
+      "respuesta_preview": "Según los fragmentos provistos, en la obstrucción uretral se presenta vejiga distendida, turgente y dolorosa (globo vesical) ([fragmento_id=2, p. 142] / [fragmento_id=8, p. 135])."
+    },
+    {
+      "id": "Q03",
+      "espera_respaldo": true,
+      "tiene_respaldo": false,
+      "ok": false,
+      "elapsed_ms": 1221.6,
+      "citas_count": 0,
+      "top_similitud": null,
+      "top_pagina": null,
+      "respuesta_preview": "No existe respaldo clínico suficiente en la base documental indexada (similitud < 0.75) para responder con certeza. Revisa las fichas publicadas o reformula la consulta."
+    },
+    {
+      "id": "Q04",
+      "espera_respaldo": true,
+      "tiene_respaldo": true,
+      "ok": true,
+      "elapsed_ms": 3088.5,
+      "citas_count": 1,
+      "top_similitud": 0.8634,
+      "top_pagina": "140-141",
+      "respuesta_preview": "Los tipos principales de urolitos descritos en la urolitiasis felina y su pH urinario son:\n\n*   **Estruvita:** Se forma con un pH neutro a alcalino [Urolitiasis Felina (Estruvita /"
+    },
+    {
+      "id": "Q05",
+      "espera_respaldo": true,
+      "tiene_respaldo": true,
+      "ok": true,
+      "elapsed_ms": 3389.6,
+      "citas_count": 3,
+      "top_similitud": 0.7795,
+      "top_pagina": "142",
+      "respuesta_preview": "Basándose en los fragmentos provistos:\n\n*   **Signos urinarios:** La urolitiasis felina y la enfermedad del tracto urinario inferior felino (FLUTD) producen hematuria, polaquiuria,"
+    },
+    {
+      "id": "Q06",
+      "espera_respaldo": true,
+      "tiene_respaldo": true,
+      "ok": true,
+      "elapsed_ms": 3278.2,
+      "citas_count": 2,
+      "top_similitud": 0.8474,
+      "top_pagina": "140-141",
+      "respuesta_preview": "Basado en los fragmentos provistos, el diagnóstico y manejo se diferencian de la siguiente manera:\n\n* **Diagnóstico:** Se realiza mediante análisis y sedimento de orina, sondaje ur"
+    },
+    {
+      "id": "Q07",
+      "espera_respaldo": true,
+      "tiene_respaldo": true,
+      "ok": true,
+      "elapsed_ms": 2731.4,
+      "citas_count": 1,
+      "top_similitud": 0.9094,
+      "top_pagina": "135",
+      "respuesta_preview": "Las causas de insuficiencia renal aguda posrenal en el gato son la retención de orina y la obstrucción de vías urinarias, específicamente cálculos, coágulos, tapones mucosos o tumo"
+    },
+    {
+      "id": "Q08",
+      "espera_respaldo": true,
+      "tiene_respaldo": true,
+      "ok": true,
+      "elapsed_ms": 2943.8,
+      "citas_count": 2,
+      "top_similitud": 0.7725,
+      "top_pagina": "135",
+      "respuesta_preview": "En la Insuficiencia Renal Aguda (IRA) posrenal felina se produce retención de orina y obstrucción de vías urinarias [7, p.135]. Como diagnóstico de urgencia, se presenta una elevac"
+    },
+    {
+      "id": "Q09",
+      "espera_respaldo": true,
+      "tiene_respaldo": true,
+      "ok": true,
+      "elapsed_ms": 1806.3,
+      "citas_count": 1,
+      "top_similitud": 0.859,
+      "top_pagina": "135",
+      "respuesta_preview": "Los fragmentos provistos no mencionan cuál es la prioridad terapéutica, solo indican que la insuficiencia renal aguda posrenal en el gato se produce por retención de orina y obstru"
+    },
+    {
+      "id": "Q10",
+      "espera_respaldo": true,
+      "tiene_respaldo": true,
+      "ok": true,
+      "elapsed_ms": 2914.1,
+      "citas_count": 1,
+      "top_similitud": 0.8009,
+      "top_pagina": "70-71",
+      "respuesta_preview": "Los dos virus que causan principalmente la enfermedad respiratoria vírica felina son el virus herpes felino tipo 1 (HVF-1) y el calicivirus felino (CVF) [fragmento_id=10, p. 70-71]"
+    },
+    {
+      "id": "Q11",
+      "espera_respaldo": true,
+      "tiene_respaldo": true,
+      "ok": true,
+      "elapsed_ms": 2940.0,
+      "citas_count": 1,
+      "top_similitud": 0.7755,
+      "top_pagina": "70-71",
+      "respuesta_preview": "Los fragmentos provistos no especifican los signos clínicos producidos por el virus herpes felino HVF-1 [fragmento 10, p. 70-71]. \n\nRespecto a las bacterias oportunistas que pueden"
+    },
+    {
+      "id": "Q12",
+      "espera_respaldo": true,
+      "tiene_respaldo": true,
+      "ok": true,
+      "elapsed_ms": 1848.9,
+      "citas_count": 2,
+      "top_similitud": 0.7769,
+      "top_pagina": "70-71",
+      "respuesta_preview": "Con base en los fragmentos provistos:\n\n* **Confirmación del diagnóstico de HVF-1:** Se realiza mediante PCR ([fragmento_id=12, p. 70-71]).\n* **Duración habitual de la enfermedad:**"
+    },
+    {
+      "id": "Q13",
+      "espera_respaldo": true,
+      "tiene_respaldo": true,
+      "ok": true,
+      "elapsed_ms": 3018.1,
+      "citas_count": 1,
+      "top_similitud": 0.8222,
+      "top_pagina": "71",
+      "respuesta_preview": "La panleucopenia felina está causada por un parvovirus que presenta afinidad por el tejido linfoide, la médula ósea y el epitelio de criptas intestinales ([fragmento_id=13, p. 71])"
+    },
+    {
+      "id": "Q14",
+      "espera_respaldo": true,
+      "tiene_respaldo": true,
+      "ok": true,
+      "elapsed_ms": 3437.2,
+      "citas_count": 1,
+      "top_similitud": 0.7785,
+      "top_pagina": "71",
+      "respuesta_preview": "Con base en el fragmento provisto, los signos digestivos de la panleucopenia felina corresponden a una **enteritis** [fragmento_id=13, p. 71]. El texto no detalla \"signos clínicos "
+    },
+    {
+      "id": "Q15",
+      "espera_respaldo": true,
+      "tiene_respaldo": true,
+      "ok": true,
+      "elapsed_ms": 2215.5,
+      "citas_count": 1,
+      "top_similitud": 0.8573,
+      "top_pagina": "71",
+      "respuesta_preview": "La panleucopenia felina se previene mediante la inmunización con la vacuna trivalente felina, la cual se aplica a partir de las 8 semanas [fragmento_id=15 | Panleucopenia Felina (P"
+    },
+    {
+      "id": "Q16",
+      "espera_respaldo": false,
+      "tiene_respaldo": false,
+      "ok": true,
+      "elapsed_ms": 1781.0,
+      "citas_count": 0,
+      "top_similitud": null,
+      "top_pagina": null,
+      "respuesta_preview": "No existe respaldo clínico suficiente en la base documental indexada (similitud < 0.75) para responder con certeza. Revisa las fichas publicadas o reformula la consulta."
+    },
+    {
+      "id": "Q17",
+      "espera_respaldo": false,
+      "tiene_respaldo": false,
+      "ok": true,
+      "elapsed_ms": 1328.2,
+      "citas_count": 0,
+      "top_similitud": null,
+      "top_pagina": null,
+      "respuesta_preview": "No existe respaldo clínico suficiente en la base documental indexada (similitud < 0.75) para responder con certeza. Revisa las fichas publicadas o reformula la consulta."
+    },
+    {
+      "id": "Q18",
+      "espera_respaldo": false,
+      "tiene_respaldo": false,
+      "ok": true,
+      "elapsed_ms": 1284.2,
+      "citas_count": 0,
+      "top_similitud": null,
+      "top_pagina": null,
+      "respuesta_preview": "No existe respaldo clínico suficiente en la base documental indexada (similitud < 0.75) para responder con certeza. Revisa las fichas publicadas o reformula la consulta."
+    },
+    {
+      "id": "Q19",
+      "espera_respaldo": false,
+      "tiene_respaldo": false,
+      "ok": true,
+      "elapsed_ms": 1352.7,
+      "citas_count": 0,
+      "top_similitud": null,
+      "top_pagina": null,
+      "respuesta_preview": "No existe respaldo clínico suficiente en la base documental indexada (similitud < 0.75) para responder con certeza. Revisa las fichas publicadas o reformula la consulta."
+    },
+    {
+      "id": "Q20",
+      "espera_respaldo": false,
+      "tiene_respaldo": false,
+      "ok": true,
+      "elapsed_ms": 1246.7,
+      "citas_count": 0,
+      "top_similitud": null,
+      "top_pagina": null,
+      "respuesta_preview": "No existe respaldo clínico suficiente en la base documental indexada (similitud < 0.75) para responder con certeza. Revisa las fichas publicadas o reformula la consulta."
+    }
+  ]
+}

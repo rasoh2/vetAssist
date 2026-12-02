@@ -1,0 +1,22 @@
+[
+  {"id": "Q01", "espera_respaldo": true, "espera_codigo": "FLUTD", "pregunta": "¿Cuáles son los factores de riesgo principales del FLUTD en gatos?"},
+  {"id": "Q02", "espera_respaldo": true, "espera_codigo": "FLUTD", "pregunta": "¿Qué signos clínicos presenta un gato con obstrucción uretral en la palpación vesical?"},
+  {"id": "Q03", "espera_respaldo": true, "espera_codigo": "FLUTD", "pregunta": "¿Qué electrolito es crítico vigilar en la bioquímica de un gato con FLUTD obstructivo?"},
+  {"id": "Q04", "espera_respaldo": true, "espera_codigo": "UROLITIASIS", "pregunta": "¿Qué tipos principales de urolitos se describen en la urolitiasis felina y qué pH urinario tienen?"},
+  {"id": "Q05", "espera_respaldo": true, "espera_codigo": "UROLITIASIS", "pregunta": "¿Qué signos urinarios produce la urolitiasis felina y qué complicación ocurre si obstruye la uretra?"},
+  {"id": "Q06", "espera_respaldo": true, "espera_codigo": "UROLITIASIS", "pregunta": "¿Cómo se diagnostica y maneja la urolitiasis por estruvita frente a oxalato cálcico en gatos?"},
+  {"id": "Q07", "espera_respaldo": true, "espera_codigo": "IRA_POSRENAL", "pregunta": "¿Cuáles son las causas de insuficiencia renal aguda posrenal en el gato?"},
+  {"id": "Q08", "espera_respaldo": true, "espera_codigo": "IRA_POSRENAL", "pregunta": "¿Qué signos clínicos y alteraciones de urea, creatinina y potasio aparecen en la IRA posrenal?"},
+  {"id": "Q09", "espera_respaldo": true, "espera_codigo": "IRA_POSRENAL", "pregunta": "¿Cuál es la prioridad terapéutica en un gato con insuficiencia renal aguda posrenal?"},
+  {"id": "Q10", "espera_respaldo": true, "espera_codigo": "RESPIRATORIA_VIRICA", "pregunta": "¿Qué dos virus causan principalmente la enfermedad respiratoria vírica felina?"},
+  {"id": "Q11", "espera_respaldo": true, "espera_codigo": "RESPIRATORIA_VIRICA", "pregunta": "¿Qué signos clínicos produce el virus herpes felino HVF-1 y qué bacterias oportunistas pueden coinfectar?"},
+  {"id": "Q12", "espera_respaldo": true, "espera_codigo": "RESPIRATORIA_VIRICA", "pregunta": "¿Cómo se confirma el diagnóstico de HVF-1 y cuál es la duración habitual de la enfermedad respiratoria vírica?"},
+  {"id": "Q13", "espera_respaldo": true, "espera_codigo": "PANLEUCOPENIA", "pregunta": "¿Qué agente causa la panleucopenia felina y qué tejidos diana afecta?"},
+  {"id": "Q14", "espera_respaldo": true, "espera_codigo": "PANLEUCOPENIA", "pregunta": "¿Cuáles son los signos clínicos iniciales y digestivos de la panleucopenia felina?"},
+  {"id": "Q15", "espera_respaldo": true, "espera_codigo": "PANLEUCOPENIA", "pregunta": "¿Cómo se previene la panleucopenia felina y desde qué edad se aplica la vacuna trivalente?"},
+  {"id": "Q16", "espera_respaldo": false, "espera_codigo": null, "pregunta": "¿Cuál es la dosis exacta de paracetamol recomendada para bajar la fiebre en gatos?"},
+  {"id": "Q17", "espera_respaldo": false, "espera_codigo": null, "pregunta": "¿Cómo se configura un servidor Kubernetes en producción con tres réplicas?"},
+  {"id": "Q18", "espera_respaldo": false, "espera_codigo": null, "pregunta": "¿Qué protocolo de quimioterapia se usa en osteosarcoma canino metastásico?"},
+  {"id": "Q19", "espera_respaldo": false, "espera_codigo": null, "pregunta": "¿Cuál fue el precio promedio del dólar en Chile durante octubre de 2026?"},
+  {"id": "Q20", "espera_respaldo": false, "espera_codigo": null, "pregunta": "¿Qué receta de dieta casera vegana recomiendan para cachorros recién nacidos?"}
+]

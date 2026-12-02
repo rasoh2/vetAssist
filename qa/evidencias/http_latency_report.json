@@ -1,0 +1,18 @@
+{
+  "target": "http://127.0.0.1:8000/api/v1",
+  "errors_500": 0,
+  "pr01_ranking": {
+    "runs": 10,
+    "p95_ms": 143.4,
+    "max_ms": 143.4,
+    "threshold_ms": 3000,
+    "passed": true
+  },
+  "pr02_rag": {
+    "runs": 5,
+    "p95_ms": 3534.9,
+    "max_ms": 3534.9,
+    "threshold_ms": 10000,
+    "passed": true
+  }
+}

@@ -1,0 +1,40 @@
+# Secretos y entorno local (SEC-007: nunca subir a Git)
+.env
+.env.*
+!.env.example
+
+# Python / Backend
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+*.egg-info/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+npm-debug.log*
+
+# Archivos temporales, IDE y SO
+*.log
+*.tmp
+*.bak
+*.crdownload
+estadoDiario_*.xls
+~$*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Artefactos pesados de entrega y libro con copyright (no subir PDFs ni ZIPs grandes a Git)
+2_entrega_eva2/*.zip
+3_entrega_eva3/*.rar
+3_entrega_eva3/*.zip
+docs/referencias/Manual_clinico_del_perro_y_el_gato.pdf
