@@ -25,7 +25,7 @@ services:
       - key: RAG_TOP_K
         value: "5"
       - key: ALLOWED_ORIGINS
-        value: https://vetassist.onrender.com
+        value: https://vetassist-6mrx.onrender.com
       - key: SEED_ADMIN_EMAIL
         value: admin@vetassist.cl
       - key: SEED_ADMIN_NAME

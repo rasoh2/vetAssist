@@ -3,7 +3,7 @@
 - **Proyecto:** VetAssist — Apoyo a la Decisión Clínica Veterinaria Felina (Prototipo Académico)
 - **Responsables:** Sebastián Ortega Auriol · Francisco Cárcamo (Grupo 1, Sección C1)
 - **Objetivo:** Evaluar la usabilidad, claridad clínica y velocidad de uso del MVP integrado (`P01`–`P09`) en **escritorio y teléfono móvil (`<= 412 px`)** con **2 a 3 usuarios simulados** (compañeros/pares), midiendo cumplimiento de las metas levantadas en el diagnóstico (`< 2 min` en emergencia y `< 5 min` en consulta).
-- **URL de prueba:** `https://vetassist.onrender.com` *(o `http://localhost:5173` en red local)*
+- **URL de prueba:** `https://vetassist-6mrx.onrender.com` *(entorno productivo HTTPS; o `http://localhost:5173` en red local)*
 - **Cuenta clínica de prueba:** `dra.sofia@vetassist.cl` (o `dr.andres@vetassist.cl`)
 
 ---

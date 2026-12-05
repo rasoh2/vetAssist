@@ -44,6 +44,7 @@
   docker compose up --build -d
   ```
 - **Despliegue en la Nube (`$0` — Neon PostgreSQL 16 + Render Web Service):**
+  - **URL pública operativa (HTTPS):** `https://vetassist-6mrx.onrender.com`
   - Conectar el repositorio GitHub en Render mediante **Blueprint** (`render.yaml` + `Dockerfile.render`).
   - Definir `DATABASE_URL` (Neon PG16), `GEMINI_API_KEY`, `SEED_ADMIN_PASSWORD` y `SEED_DEMO_PASSWORD`.
   - Al iniciar, el contenedor ejecuta automáticamente `python -m app.db.init_cloud` (idempotente) y levanta `uvicorn` sirviendo `/api/v1/*` y el SPA React compilado bajo un único dominio HTTPS con `COOKIE_SECURE=true`.
@@ -73,10 +74,10 @@
 - **`P05 · Nuevo Caso (`P05-A` Emergencia / `P05-B` Consulta)`:** Ingresa peso (`0.1–15.0 kg`) y anamnesis. Opcionalmente presiona **"Extraer signos asistido (RF04)"** (el texto se sanea de RUT/teléfonos/correos antes de consultar IA) y **confirma manualmente los chips** de signos antes de guardar.
 - **`P06 · Asistencia Diagnóstica`:** Selecciona un caso y presiona **"Calcular ranking determinista"** para ver diferenciales ordenados por puntaje con citas de *Muñoz Rascón et al. (2015)* y rótulo `"Sugerencia Clínica"`.
 - **`P07 · Calculadora de Dosis y Chat RAG`:**
-  - *Calculadora:* elige el medicamento/vía e ingresa el peso (`0.1–15.0 kg`) para obtener el rango exacto en **`mg` y `mL`** (aritmética `Decimal`, sin IA) junto a su condición de venta SAG.
+  - *Calculadora:* elige el medicamento/vía e ingresa el peso (`0.1–15.0 kg`) para obtener el rango exacto en **`mg` y `mL`** (aritmética `Decimal`, sin IA) junto a su condición de venta SAG, además de un buscador en tiempo real sobre los 228 medicamentos felinos oficiales importados del SAG.
   - *Chat RAG:* consulta dudas clínicas; el asistente solo responde con fragmentos verificados (`similitud >= 0.75`) citando página y ficha, o informa falta de respaldo sin inventar contenido.
 
 ### Flujo Administrativo — Administrador (`P08`–`P09`)
 *(Por privacidad Ley N° 21.719, el administrador no puede ver pacientes ni casos clínicos).*
 - **`P08 · Gestión de Usuarios`:** Crea usuarios (genera clave temporal única visible una sola vez), habilita/deshabilita cuentas, desbloquea cuentas tras 5 fallos y restablece claves temporales.
-- **`P09 · Catálogos SAG, Fichas y Bitácora`:** Sube archivos `.csv` o el Listado Excel `.xls` oficial del SAG (validados bajo `SEC-010`), publica fichas validadas por `RF12` indexándolas en `pgvector`, y consulta la bitácora inmutable de auditoría.
+- **`P09 · Catálogos SAG, Fichas y Bitácora`:** Sube archivos `.csv` o el Listado Excel `.xls` oficial del SAG (validados bajo `SEC-010`), redacta nuevos borradores de fichas clínicas para flujo `RF12`, publica fichas validadas por un revisor distinto (`revisor_id <> redactor_id`) indexándolas en `pgvector`, y consulta la bitácora inmutable de auditoría.
