@@ -4,21 +4,35 @@ import { apiRequest } from "../api/client";
 export default function P09AdminCatalogos() {
   const [cargas, setCargas] = useState([]);
   const [fichas, setFichas] = useState([]);
+  const [enfermedades, setEnfermedades] = useState([]);
+  const [fuentes, setFuentes] = useState([]);
   const [auditoria, setAuditoria] = useState([]);
+
   const [file, setFile] = useState(null);
+  const [enfId, setEnfId] = useState("");
+  const [fuenteId, setFuenteId] = useState("");
+  const [pagina, setPagina] = useState("");
+  const [contenido, setContenido] = useState("");
+
   const [statusMsg, setStatusMsg] = useState("");
   const [error, setError] = useState("");
 
   const loadAll = useCallback(async () => {
     try {
-      const [cargasData, fichasData, audData] = await Promise.all([
+      const [cargasData, fichasData, audData, enfData, fuentesData] = await Promise.all([
         apiRequest("/admin/cargas"),
         apiRequest("/admin/fichas"),
         apiRequest("/admin/auditoria?limit=25"),
+        apiRequest("/admin/enfermedades"),
+        apiRequest("/admin/fuentes"),
       ]);
       setCargas(cargasData);
       setFichas(fichasData);
       setAuditoria(audData);
+      setEnfermedades(enfData);
+      setFuentes(fuentesData);
+      if (enfData.length > 0) setEnfId((prev) => prev || String(enfData[0].id));
+      if (fuentesData.length > 0) setFuenteId((prev) => prev || String(fuentesData[0].id));
     } catch (err) {
       setError(err.message);
     }
@@ -40,8 +54,34 @@ export default function P09AdminCatalogos() {
         method: "POST",
         body: formData,
       });
-      setStatusMsg(`CSV SAG procesado: ${res.filas_cargadas} medicamento(s) actualizados.`);
+      setStatusMsg(`Catálogo SAG procesado: ${res.filas_cargadas} medicamento(s) felinos cargados.`);
       setFile(null);
+      await loadAll();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleCreateFicha(e) {
+    e.preventDefault();
+    setError("");
+    setStatusMsg("");
+    try {
+      const created = await apiRequest("/admin/fichas", {
+        method: "POST",
+        body: JSON.stringify({
+          enfermedad_id: Number(enfId),
+          fuente_id: Number(fuenteId),
+          pagina,
+          contenido,
+          enviar_a_revision: true,
+        }),
+      });
+      setStatusMsg(
+        `Ficha #${created.id} enviada a revisión cruzada (RF12). Un médico veterinario debe validarla en P03.`
+      );
+      setPagina("");
+      setContenido("");
       await loadAll();
     } catch (err) {
       setError(err.message);
@@ -128,6 +168,57 @@ export default function P09AdminCatalogos() {
         )}
       </section>
 
+      <section className="card" style={{ marginBottom: 20 }}>
+        <h2 style={{ fontSize: 16, marginBottom: 10 }}>
+          Redactar nueva versión de ficha clínica (flujo RF12)
+        </h2>
+        <form onSubmit={handleCreateFicha}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
+            <div className="field">
+              <label htmlFor="ficha-enf">Enfermedad felina</label>
+              <select id="ficha-enf" value={enfId} onChange={(e) => setEnfId(e.target.value)}>
+                {enfermedades.map((e) => (
+                  <option key={e.id} value={e.id}>{e.nombre}</option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="ficha-fuente">Fuente bibliográfica</label>
+              <select id="ficha-fuente" value={fuenteId} onChange={(e) => setFuenteId(e.target.value)}>
+                {fuentes.map((f) => (
+                  <option key={f.id} value={f.id}>{f.titulo}</option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="ficha-pag">Página exacta</label>
+              <input
+                id="ficha-pag"
+                required
+                value={pagina}
+                onChange={(e) => setPagina(e.target.value)}
+                placeholder="Ej. 142-143"
+              />
+            </div>
+          </div>
+          <div className="field">
+            <label htmlFor="ficha-cont">Contenido clínico (mínimo 20 caracteres)</label>
+            <textarea
+              id="ficha-cont"
+              rows={3}
+              required
+              minLength={20}
+              value={contenido}
+              onChange={(e) => setContenido(e.target.value)}
+              placeholder="Resumen clínico respaldado en Muñoz Rascón et al. (2015)..."
+            />
+          </div>
+          <button type="submit" className="btn btn-brand" disabled={!enfId || !fuenteId}>
+            Enviar a revisión clínica (RF12)
+          </button>
+        </form>
+      </section>
+
       <section className="card table-wrap" style={{ marginBottom: 20 }}>
         <h2 style={{ fontSize: 16, marginBottom: 10 }}>Fichas clínicas ({fichas.length})</h2>
         <table>
@@ -156,7 +247,7 @@ export default function P09AdminCatalogos() {
                     </button>
                   ) : (
                     <span style={{ fontSize: 12, color: "var(--ink-secondary)" }}>
-                      {f.estado === "publicada" ? "Activa en pgvector" : "Requiere validación RF12"}
+                      {f.estado === "publicada" ? "Activa en pgvector" : "Requiere validación RF12 en P03"}
                     </span>
                   )}
                 </td>

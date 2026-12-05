@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { apiRequest } from "../api/client";
 
 export default function P05NuevoCaso() {
@@ -200,14 +201,21 @@ export default function P05NuevoCaso() {
             })}
           </div>
 
-          <button
-            type="button"
-            className="btn btn-brand"
-            disabled={seleccionados.length === 0}
-            onClick={handleGuardarSignos}
-          >
-            3. Guardar {seleccionados.length} signos confirmados
-          </button>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+            <button
+              type="button"
+              className="btn btn-brand"
+              disabled={seleccionados.length === 0}
+              onClick={handleGuardarSignos}
+            >
+              3. Guardar {seleccionados.length} signos confirmados
+            </button>
+            {casoActivo?.signos?.length > 0 && (
+              <Link to={`/asistencia?caso=${casoActivo.id}`} className="btn btn-outline">
+                Ir a Asistencia Diagnóstica (P06) →
+              </Link>
+            )}
+          </div>
         </section>
       )}
     </div>

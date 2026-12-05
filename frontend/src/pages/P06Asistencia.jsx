@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { apiRequest } from "../api/client";
 
 export default function P06Asistencia() {
+  const [searchParams] = useSearchParams();
   const [casos, setCasos] = useState([]);
   const [selectedId, setSelectedId] = useState("");
   const [sugerencias, setSugerencias] = useState([]);
@@ -9,13 +11,18 @@ export default function P06Asistencia() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    const paramCaso = searchParams.get("caso");
     apiRequest("/casos")
       .then((data) => {
         setCasos(data);
-        if (data.length > 0) setSelectedId(data[0].id);
+        if (paramCaso && data.some((c) => c.id === paramCaso)) {
+          setSelectedId(paramCaso);
+        } else if (data.length > 0) {
+          setSelectedId(data[0].id);
+        }
       })
       .catch((err) => setError(err.message));
-  }, []);
+  }, [searchParams]);
 
   async function handleCalcular() {
     if (!selectedId) return;
@@ -68,6 +75,11 @@ export default function P06Asistencia() {
           >
             {loading ? "Calculando..." : "Calcular ranking determinista"}
           </button>
+          {selectedId && (
+            <Link to={`/dosis-rag?caso=${selectedId}`} className="btn btn-outline">
+              Ir a Dosis y RAG (P07) →
+            </Link>
+          )}
         </div>
       </section>
 

@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { apiRequest } from "../api/client";
 
 export default function P07DosisRag() {
+  const [searchParams] = useSearchParams();
   const [casos, setCasos] = useState([]);
   const [medicamentos, setMedicamentos] = useState([]);
   const [casoId, setCasoId] = useState("");
@@ -11,19 +13,25 @@ export default function P07DosisRag() {
 
   const [pregunta, setPregunta] = useState("");
   const [mensajes, setMensajes] = useState([]);
+  const [sagQuery, setSagQuery] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
+    const paramCaso = searchParams.get("caso");
     Promise.all([apiRequest("/casos"), apiRequest("/medicamentos")])
       .then(([casosData, medsData]) => {
         setCasos(casosData);
-        if (casosData.length > 0) setCasoId(casosData[0].id);
+        if (paramCaso && casosData.some((c) => c.id === paramCaso)) {
+          setCasoId(paramCaso);
+        } else if (casosData.length > 0) {
+          setCasoId(casosData[0].id);
+        }
         setMedicamentos(medsData);
         const firstMedWithRef = medsData.find((m) => m.dosis_referencia?.length > 0);
         if (firstMedWithRef) setDosisRefId(String(firstMedWithRef.dosis_referencia[0].id));
       })
       .catch((err) => setError(err.message));
-  }, []);
+  }, [searchParams]);
 
   useEffect(() => {
     if (!casoId) return;
@@ -31,6 +39,19 @@ export default function P07DosisRag() {
       .then(setMensajes)
       .catch((err) => setError(err.message));
   }, [casoId]);
+
+  const filteredSag = useMemo(() => {
+    const q = sagQuery.trim().toLowerCase();
+    if (!q) return medicamentos.slice(0, 12);
+    return medicamentos
+      .filter(
+        (m) =>
+          m.nombre_comercial.toLowerCase().includes(q) ||
+          m.principio_activo.toLowerCase().includes(q) ||
+          m.registro_sag.toLowerCase().includes(q)
+      )
+      .slice(0, 20);
+  }, [medicamentos, sagQuery]);
 
   async function handleCalcularDosis(e) {
     e.preventDefault();
@@ -84,7 +105,8 @@ export default function P07DosisRag() {
         <select id="p07-caso" value={casoId} onChange={(e) => setCasoId(e.target.value)}>
           {casos.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.tipo.toUpperCase()} · {c.peso_kg ?? "s/p"} kg · {new Date(c.creado_en).toLocaleDateString()}
+              {c.tipo.toUpperCase()} · {c.peso_kg ?? "s/p"} kg ·{" "}
+              {new Date(c.creado_en).toLocaleDateString()}
             </option>
           ))}
         </select>
@@ -95,6 +117,7 @@ export default function P07DosisRag() {
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
           gap: 18,
+          marginBottom: 20,
         }}
       >
         <section className="card">
@@ -210,6 +233,63 @@ export default function P07DosisRag() {
           </form>
         </section>
       </div>
+
+      <section className="card">
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 10,
+            marginBottom: 12,
+          }}
+        >
+          <h2 style={{ fontSize: 16 }}>
+            Catálogo Oficial SAG Felino ({medicamentos.length} medicamentos autorizados)
+          </h2>
+          <input
+            aria-label="Buscar medicamento SAG"
+            style={{
+              minHeight: 44,
+              padding: "8px 12px",
+              borderRadius: 10,
+              border: "1.5px solid var(--border)",
+              minWidth: 240,
+            }}
+            value={sagQuery}
+            onChange={(e) => setSagQuery(e.target.value)}
+            placeholder="Buscar por nombre, principio o SAG..."
+          />
+        </div>
+
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Registro SAG</th>
+                <th>Nombre Comercial</th>
+                <th>Principio Activo</th>
+                <th>Condición de Venta</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredSag.map((m) => (
+                <tr key={m.id}>
+                  <td><strong>{m.registro_sag}</strong></td>
+                  <td>{m.nombre_comercial}</td>
+                  <td>{m.principio_activo}</td>
+                  <td>
+                    <span className={`badge ${m.activo ? "badge-ok" : "badge-danger"}`}>
+                      {m.condicion_venta}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 }
