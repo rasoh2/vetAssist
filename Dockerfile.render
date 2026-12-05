@@ -1,0 +1,37 @@
+# =============================================================================
+# VetAssist — Dockerfile unificado para despliegue gratuito en Render + Neon
+# Mantiene intacto docker-compose.yml (4 contenedores) para entorno Docker local.
+# =============================================================================
+
+# Etapa 1: Build de producción React + Vite
+FROM node:22-alpine AS frontend-build
+WORKDIR /frontend
+COPY frontend/package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY frontend/ ./
+RUN npm run build
+
+# Etapa 2: Runtime Python 3.12 + FastAPI sirviendo API (/api/v1/*) + SPA (/app/static)
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    FRONTEND_DIST_DIR=/app/static
+
+WORKDIR /app
+
+COPY backend/pyproject.toml ./
+COPY backend/app ./app
+COPY backend/alembic ./alembic
+COPY backend/alembic.ini ./alembic.ini
+RUN pip install --no-cache-dir .
+
+COPY --from=frontend-build /frontend/dist /app/static
+COPY docs/referencias/BusquedaMedicamentosExcel.xls /app/docs/referencias/BusquedaMedicamentosExcel.xls
+
+RUN adduser --disabled-password --gecos "" appuser \
+    && chown -R appuser:appuser /app
+USER appuser
+
+EXPOSE 8000
+
+CMD ["sh", "-c", "python -m app.db.init_cloud && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

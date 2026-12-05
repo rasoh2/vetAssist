@@ -1,0 +1,50 @@
+services:
+  - type: web
+    name: vetassist
+    runtime: docker
+    dockerfilePath: ./Dockerfile.render
+    plan: free
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: AI_PROVIDER_MODE
+        value: gemini
+      - key: EMBEDDING_MODEL_NAME
+        value: gemini-embedding-001-1536
+      - key: GEMINI_GENERATION_MODEL
+        value: gemini-flash-lite-latest
+      - key: GEMINI_EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: RAG_SIMILARITY_THRESHOLD
+        value: "0.75"
+      - key: RAG_TOP_K
+        value: "5"
+      - key: ALLOWED_ORIGINS
+        value: https://vetassist.onrender.com
+      - key: SEED_ADMIN_EMAIL
+        value: admin@vetassist.cl
+      - key: SEED_ADMIN_NAME
+        value: Administrador VetAssist
+      - key: SEED_DEMO_EMAIL
+        value: dra.sofia@vetassist.cl
+      - key: SEED_DEMO_NAME
+        value: Dra. Sofía Morales
+      - key: SEED_DEMO_PERFIL
+        value: veterinario
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: PGCRYPTO_KEY
+        generateValue: true
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+      - key: SEED_DEMO_PASSWORD
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

@@ -3,10 +3,19 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
+
+def _normalize_pg_url(url: str) -> str:
+    cleaned = url.strip()
+    if cleaned.startswith("postgres://"):
+        return "postgresql+psycopg://" + cleaned[len("postgres://") :]
+    if cleaned.startswith("postgresql://"):
+        return "postgresql+psycopg://" + cleaned[len("postgresql://") :]
+    return cleaned
 
 
 class Settings(BaseSettings):
@@ -19,9 +28,20 @@ class Settings(BaseSettings):
     app_env: Literal["development", "test", "production"] = "development"
     app_debug: bool = False
     allowed_origins: str = "http://localhost:5173,https://localhost"
+    frontend_dist_dir: str = ""
 
     database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/vetassist"
     database_migration_url: str | None = None
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def normalize_database_url(cls, v: str) -> str:
+        return _normalize_pg_url(str(v))
+
+    @field_validator("database_migration_url", mode="before")
+    @classmethod
+    def normalize_migration_url(cls, v: str | None) -> str | None:
+        return _normalize_pg_url(v) if v else None
     postgres_app_user: str = "vetassist_app"
     postgres_app_password: str = ""
 
