@@ -213,7 +213,7 @@ def _import_sag_if_present() -> None:
         )
 
 
-def _reindex_if_gemini() -> None:
+def _reindex_pending_if_gemini() -> None:
     if settings.ai_provider_mode != "gemini" or not settings.gemini_api_key.strip():
         return
     provider = get_ai_provider()
@@ -221,25 +221,28 @@ def _reindex_if_gemini() -> None:
         frags = db.scalars(
             select(FichaFragmento)
             .join(Ficha, FichaFragmento.ficha_id == Ficha.id)
-            .where(Ficha.estado == "publicada")
+            .where(
+                Ficha.estado == "publicada",
+                FichaFragmento.embedding_modelo != settings.embedding_model_name,
+            )
         ).all()
+        if not frags:
+            return
         for fr in frags:
             fr.embedding = provider.generar_embedding(fr.texto)
             fr.embedding_modelo = settings.embedding_model_name
         db.commit()
+        print(f"GEMINI_REINDEX_OK: {len(frags)} fragmentos nuevos indexados en pgvector.")
 
 
 def init_cloud() -> None:
     _run_migrations()
-    with SessionLocal() as db:
-        had_fichas = db.scalar(select(Ficha.id).limit(1)) is not None
     seed_initial_users()
     _seed_extra_clinicians()
     seed_base_clinica_completa()
     _seed_demo_patients_if_empty()
     _import_sag_if_present()
-    if not had_fichas:
-        _reindex_if_gemini()
+    _reindex_pending_if_gemini()
     print("INIT_CLOUD_OK: migraciones, usuarios, fichas, pacientes y SAG verificados.")
 
 
