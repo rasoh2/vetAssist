@@ -2,6 +2,33 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { apiRequest } from "../api/client";
 
+function renderSafeFormattedText(text) {
+  const lines = String(text || "").split("\n");
+  return lines.map((line, i) => {
+    const trimmed = line.trim();
+    const isBullet = trimmed.startsWith("* ") || trimmed.startsWith("- ");
+    const clean = isBullet ? trimmed.slice(2) : line;
+    const parts = clean.split(/(\*\*[^*]+\*\*)/g).map((part, j) => {
+      if (part.startsWith("**") && part.endsWith("**")) {
+        return <strong key={j}>{part.slice(2, -2)}</strong>;
+      }
+      return <span key={j}>{part}</span>;
+    });
+    if (isBullet) {
+      return (
+        <div key={i} style={{ paddingLeft: 14, marginTop: 2 }}>
+          • {parts}
+        </div>
+      );
+    }
+    return (
+      <div key={i} style={{ marginTop: i > 0 ? 4 : 0 }}>
+        {parts}
+      </div>
+    );
+  });
+}
+
 export default function P07DosisRag() {
   const [searchParams] = useSearchParams();
   const [casos, setCasos] = useState([]);
@@ -193,8 +220,8 @@ export default function P07DosisRag() {
             ) : (
               mensajes.map((m) => (
                 <div key={m.id} style={{ marginBottom: 10 }}>
-                  <strong>{m.autor === "usuario" ? "Tú" : "VetAssist RAG"}:</strong>{" "}
-                  <span>{m.contenido}</span>
+                  <strong>{m.autor === "usuario" ? "Tú" : "VetAssist RAG"}:</strong>
+                  <div style={{ marginTop: 2 }}>{renderSafeFormattedText(m.contenido)}</div>
                   {m.sin_respaldo && (
                     <div>
                       <span className="badge badge-warning">Sin respaldo documental suficiente</span>

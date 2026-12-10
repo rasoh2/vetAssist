@@ -32,7 +32,18 @@ export async function apiRequest(path, options = {}) {
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(data.detail || `Error HTTP ${res.status}`);
+    let msg = `Error HTTP ${res.status}`;
+    if (typeof data.detail === "string") {
+      msg = data.detail;
+    } else if (Array.isArray(data.detail)) {
+      msg = data.detail
+        .map((item) => {
+          const field = Array.isArray(item.loc) ? item.loc[item.loc.length - 1] : "";
+          return field ? `${field}: ${item.msg}` : item.msg;
+        })
+        .join(" · ");
+    }
+    const err = new Error(msg);
     err.status = res.status;
     err.data = data;
     throw err;

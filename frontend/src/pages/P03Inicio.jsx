@@ -1,23 +1,31 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest } from "../api/client";
+import TriageAssistant from "../components/TriageAssistant";
 import { useAuth } from "../context/AuthContext";
 
 export default function P03Inicio() {
   const { user } = useAuth();
   const [casos, setCasos] = useState([]);
+  const [pacientesMap, setPacientesMap] = useState({});
   const [fichasRevision, setFichasRevision] = useState([]);
   const [statusMsg, setStatusMsg] = useState("");
   const [error, setError] = useState("");
 
   const loadData = useCallback(async () => {
     try {
-      const [casosData, fichasData] = await Promise.all([
+      const [casosData, fichasData, pacientesData] = await Promise.all([
         apiRequest("/casos"),
         apiRequest("/fichas?estado=en_revision"),
+        apiRequest("/pacientes"),
       ]);
       setCasos(casosData);
       setFichasRevision(fichasData);
+      const map = {};
+      pacientesData.forEach((p) => {
+        map[p.id] = p.nombre;
+      });
+      setPacientesMap(map);
     } catch (err) {
       setError(err.message);
     }
@@ -51,13 +59,13 @@ export default function P03Inicio() {
           marginBottom: 18,
         }}
       >
-        <h1 style={{ fontSize: 22 }}>P03 · Inicio / Bandeja Clínica</h1>
+        <h1 style={{ fontSize: 22 }}>P03 · Inicio y Asistente de Triage Felino</h1>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <Link to="/casos/nuevo" className="btn btn-brand">
-            + Nuevo Caso (P05)
-          </Link>
           <Link to="/pacientes" className="btn btn-outline">
-            Pacientes (P04)
+            + Pacientes (P04)
+          </Link>
+          <Link to="/casos/nuevo" className="btn btn-outline">
+            Ir directo a Nuevo Caso (P05)
           </Link>
         </div>
       </div>
@@ -65,26 +73,33 @@ export default function P03Inicio() {
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {statusMsg && <div className="alert alert-ok" role="status">{statusMsg}</div>}
 
+      <TriageAssistant />
+
       <section className="card table-wrap" style={{ marginBottom: 20 }}>
         <h2 style={{ fontSize: 16, marginBottom: 12 }}>Casos recientes ({casos.length})</h2>
         {casos.length === 0 ? (
           <p style={{ color: "var(--ink-secondary)" }}>
-            Aún no tienes casos registrados. Crea uno en <strong>P05 · Nuevo Caso</strong>.
+            Aún no tienes casos registrados. Responde el asistente de arriba para iniciar una atención guiada.
           </p>
         ) : (
           <table>
             <thead>
               <tr>
+                <th>Paciente</th>
                 <th>Tipo</th>
                 <th>Estado</th>
                 <th>Peso (kg)</th>
                 <th>Signos</th>
                 <th>Fecha</th>
+                <th>Acción</th>
               </tr>
             </thead>
             <tbody>
               {casos.map((c) => (
                 <tr key={c.id}>
+                  <td>
+                    <strong>{c.paciente_id ? pacientesMap[c.paciente_id] || "Paciente felino" : "Sin vincular"}</strong>
+                  </td>
                   <td>
                     <span className={`badge ${c.tipo === "emergencia" ? "badge-danger" : "badge-neutral"}`}>
                       {c.tipo}
@@ -94,6 +109,11 @@ export default function P03Inicio() {
                   <td>{c.peso_kg ?? "—"}</td>
                   <td>{c.signos?.length || 0} confirmados</td>
                   <td>{new Date(c.creado_en).toLocaleString()}</td>
+                  <td>
+                    <Link to={`/asistencia?caso=${c.id}`} className="btn btn-outline">
+                      Ver P06 →
+                    </Link>
+                  </td>
                 </tr>
               ))}
             </tbody>

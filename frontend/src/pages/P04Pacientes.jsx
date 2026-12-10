@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { apiRequest } from "../api/client";
 
 export default function P04Pacientes() {
@@ -8,6 +9,7 @@ export default function P04Pacientes() {
   const [esterilizado, setEsterilizado] = useState(true);
   const [tutorNombre, setTutorNombre] = useState("");
   const [tutorContacto, setTutorContacto] = useState("");
+  const [statusMsg, setStatusMsg] = useState("");
   const [error, setError] = useState("");
 
   const loadPacientes = useCallback(async () => {
@@ -26,8 +28,9 @@ export default function P04Pacientes() {
   async function handleCreate(e) {
     e.preventDefault();
     setError("");
+    setStatusMsg("");
     try {
-      await apiRequest("/pacientes", {
+      const created = await apiRequest("/pacientes", {
         method: "POST",
         body: JSON.stringify({
           nombre,
@@ -40,6 +43,7 @@ export default function P04Pacientes() {
       setNombre("");
       setTutorNombre("");
       setTutorContacto("");
+      setStatusMsg(`Paciente "${created.nombre}" registrado con contacto cifrado AES-256.`);
       await loadPacientes();
     } catch (err) {
       setError(err.message);
@@ -53,6 +57,11 @@ export default function P04Pacientes() {
       {error && (
         <div className="alert alert-danger" role="alert">
           {error}
+        </div>
+      )}
+      {statusMsg && (
+        <div className="alert alert-ok" role="status">
+          {statusMsg}
         </div>
       )}
 
@@ -121,6 +130,7 @@ export default function P04Pacientes() {
               <th>Sexo / Estado</th>
               <th>Tutor</th>
               <th>Contacto descifrado</th>
+              <th>Acción</th>
             </tr>
           </thead>
           <tbody>
@@ -130,6 +140,11 @@ export default function P04Pacientes() {
                 <td>{p.sexo} · {p.esterilizado ? "Esterilizado" : "Entero"}</td>
                 <td>{p.tutor_nombre}</td>
                 <td>{p.tutor_contacto}</td>
+                <td>
+                  <Link to={`/casos/nuevo?paciente=${p.id}`} className="btn btn-outline">
+                    Nuevo caso →
+                  </Link>
+                </td>
               </tr>
             ))}
           </tbody>
