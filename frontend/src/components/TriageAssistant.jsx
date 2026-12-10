@@ -118,7 +118,7 @@ const MOTIVO_ESTABLE = {
   ],
 };
 
-export default function TriageAssistant() {
+export default function TriageAssistant({ onComplete = null, onSkip = null }) {
   const navigate = useNavigate();
   const [stepIdx, setStepIdx] = useState(0);
   const [answers, setAnswers] = useState([]);
@@ -183,14 +183,25 @@ export default function TriageAssistant() {
     const signosSet = new Set();
     answers.forEach((a) => (a.signos || []).forEach((s) => signosSet.add(s)));
     (motivo?.signos || []).forEach((s) => signosSet.add(s));
+    const signosList = Array.from(signosSet);
     const resumen = isEmergency
       ? redFlags.map((r) => r.nota).join(" ")
       : motivo?.resumen || "Consulta clínica felina.";
 
+    if (onComplete) {
+      onComplete({
+        tipo: tipoFinal,
+        signos: signosList,
+        resumen,
+        redFlags,
+      });
+      return;
+    }
+
     const params = new URLSearchParams();
     params.set("tipo", tipoFinal);
     params.set("triage", "1");
-    if (signosSet.size > 0) params.set("signos", Array.from(signosSet).join(","));
+    if (signosList.length > 0) params.set("signos", signosList.join(","));
     if (resumen) params.set("resumen", resumen);
     navigate(`/casos/nuevo?${params.toString()}`);
   }
@@ -276,6 +287,24 @@ export default function TriageAssistant() {
               </button>
             ))}
           </div>
+          {onSkip && (
+            <div style={{ marginTop: 12 }}>
+              <button
+                type="button"
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: "var(--ink-secondary)",
+                  textDecoration: "underline",
+                  cursor: "pointer",
+                  fontSize: 12,
+                }}
+                onClick={onSkip}
+              >
+                Saltar preguntas y clasificar manualmente (criterio veterinario directo)
+              </button>
+            </div>
+          )}
         </div>
       )}
 

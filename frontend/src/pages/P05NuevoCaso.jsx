@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { apiRequest } from "../api/client";
+import TriageAssistant from "../components/TriageAssistant";
 
 export default function P05NuevoCaso() {
   const [searchParams] = useSearchParams();
   const initialTipo = searchParams.get("tipo") === "consulta" ? "consulta" : "emergencia";
-  const fromTriage = searchParams.get("triage") === "1";
+  const fromTriageParam = searchParams.get("triage") === "1";
   const initialResumen = searchParams.get("resumen") || "";
   const initialPacienteParam = searchParams.get("paciente") || "";
   const initialSignoCodes = (searchParams.get("signos") || "")
@@ -15,6 +16,8 @@ export default function P05NuevoCaso() {
 
   const [pacientes, setPacientes] = useState([]);
   const [catalogoSignos, setCatalogoSignos] = useState([]);
+  const [triageCompleted, setTriageCompleted] = useState(fromTriageParam);
+  const [fromTriage, setFromTriage] = useState(fromTriageParam);
   const [tipo, setTipo] = useState(initialTipo);
   const [manualOverride, setManualOverride] = useState(false);
   const [pacienteId, setPacienteId] = useState(initialPacienteParam);
@@ -199,6 +202,20 @@ export default function P05NuevoCaso() {
     }
   }
 
+  function handleTriageComplete({ tipo: tipoSugerido, signos: codes, resumen }) {
+    setTipo(tipoSugerido);
+    setFromTriage(true);
+    setTriageCompleted(true);
+    setManualOverride(false);
+    if (resumen) setTextoLibre(resumen);
+    if (codes?.length > 0 && catalogoSignos.length > 0) {
+      const pre = catalogoSignos
+        .filter((s) => codes.includes(s.codigo))
+        .map((s) => ({ signo_id: s.id, nombre: s.nombre, origen: "guiado" }));
+      setSeleccionados(pre);
+    }
+  }
+
   return (
     <div>
       <div
@@ -212,34 +229,60 @@ export default function P05NuevoCaso() {
         }}
       >
         <h1 style={{ fontSize: 22 }}>
-          P05 · Nuevo Caso ({tipo === "emergencia" ? "P05-A Emergencia" : "P05-B Consulta"})
+          {triageCompleted
+            ? `P05 · Nuevo Caso (${tipo === "emergencia" ? "P05-A Emergencia" : "P05-B Consulta"})`
+            : "P05 · Nuevo Caso — Evaluación Guiada de Triage"}
         </h1>
-        {!fromTriage && (
-          <Link to="/inicio" className="btn btn-outline">
-            ← Usar Asistente de Triage en Inicio
-          </Link>
-        )}
-      </div>
-
-      {fromTriage && (
-        <div
-          className={`alert ${tipo === "emergencia" ? "alert-danger" : "alert-ok"}`}
-          style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}
-        >
-          <span>
-            <strong>Asistente de Triage:</strong> caso orientado automáticamente como{" "}
-            <strong>{tipo === "emergencia" ? "EMERGENCIA (P05-A)" : "CONSULTA ESTABLE (P05-B)"}</strong>
-            {seleccionados.length > 0 ? ` con ${seleccionados.length} signo(s) precargado(s).` : "."}
-          </span>
+        {triageCompleted && (
           <button
             type="button"
             className="btn btn-outline"
-            onClick={() => setManualOverride((v) => !v)}
+            onClick={() => {
+              setTriageCompleted(false);
+              setManualOverride(false);
+            }}
           >
-            {manualOverride ? "Ocultar ajuste" : "Ajustar modalidad"}
+            ↺ Repetir preguntas de triage
           </button>
-        </div>
-      )}
+        )}
+      </div>
+
+      {!triageCompleted ? (
+        <TriageAssistant
+          onComplete={handleTriageComplete}
+          onSkip={() => {
+            setFromTriage(false);
+            setManualOverride(true);
+            setTriageCompleted(true);
+          }}
+        />
+      ) : (
+        <>
+          {fromTriage && (
+            <div
+              className={`alert ${tipo === "emergencia" ? "alert-danger" : "alert-ok"}`}
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: 10,
+              }}
+            >
+              <span>
+                <strong>Asistente de Triage:</strong> caso orientado automáticamente como{" "}
+                <strong>{tipo === "emergencia" ? "EMERGENCIA (P05-A)" : "CONSULTA ESTABLE (P05-B)"}</strong>
+                {seleccionados.length > 0 ? ` con ${seleccionados.length} signo(s) precargado(s).` : "."}
+              </span>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => setManualOverride((v) => !v)}
+              >
+                {manualOverride ? "Ocultar ajuste" : "Ajustar modalidad"}
+              </button>
+            </div>
+          )}
 
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {statusMsg && <div className="alert alert-ok" role="status">{statusMsg}</div>}
@@ -493,6 +536,8 @@ export default function P05NuevoCaso() {
           </div>
         )}
       </section>
+        </>
+      )}
     </div>
   );
 }
