@@ -23,10 +23,12 @@ export default function P05NuevoCaso() {
   const [casoActivo, setCasoActivo] = useState(null);
   const [sugeridos, setSugeridos] = useState([]);
   const [seleccionados, setSeleccionados] = useState([]);
+  const [savingCaso, setSavingCaso] = useState(false);
+  const [loadingRF04, setLoadingRF04] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
   const [error, setError] = useState("");
 
-  // Alta rápida de paciente felino inline sin salir de P05
+  // Alta rápida de paciente felino y tutor inline sin salir de P05
   const [showNewPac, setShowNewPac] = useState(false);
   const [newNombre, setNewNombre] = useState("");
   const [newSexo, setNewSexo] = useState("macho");
@@ -76,52 +78,13 @@ export default function P05NuevoCaso() {
       setNewTutorNombre("");
       setNewTutorContacto("");
       setUrgenciaSinTutor(false);
-      setStatusMsg(`Paciente "${created.nombre}" agregado y seleccionado (contacto cifrado AES-256).`);
+      setStatusMsg(
+        `Paciente "${created.nombre}" (${created.tutor_nombre}) agregado y seleccionado. Puedes editar al tutor luego en P04.`
+      );
     } catch (err) {
       setError(err.message);
     } finally {
       setSavingPac(false);
-    }
-  }
-
-  async function handleCreateCaso(e) {
-    e.preventDefault();
-    setError("");
-    setStatusMsg("");
-    try {
-      const created = await apiRequest("/casos", {
-        method: "POST",
-        body: JSON.stringify({
-          paciente_id: pacienteId || null,
-          tipo,
-          peso_kg: pesoKg ? Number(pesoKg) : null,
-          texto_libre: textoLibre || null,
-          anamnesis: { modo: tipo, origen_triage: fromTriage },
-        }),
-      });
-      setCasoActivo(created);
-      setStatusMsg(
-        seleccionados.length > 0
-          ? `Caso ${created.tipo} creado con ${seleccionados.length} signos precargados del triage. Revísalos abajo y presiona "Guardar signos confirmados".`
-          : `Caso ${created.tipo} creado. Ahora extrae o selecciona signos clínicos.`
-      );
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-
-  async function handleExtraerIA() {
-    if (!casoActivo || !textoLibre.trim()) return;
-    setError("");
-    try {
-      const res = await apiRequest(`/casos/${casoActivo.id}/signos/extraer`, {
-        method: "POST",
-        body: JSON.stringify({ texto_libre: textoLibre }),
-      });
-      setSugeridos(res.signos_sugeridos || []);
-      setStatusMsg("Extracción RF04 lista (sin PII). Confirma los chips antes de guardar.");
-    } catch (err) {
-      setError(err.message);
     }
   }
 
@@ -132,6 +95,87 @@ export default function P05NuevoCaso() {
       if (exists) return prev.filter((x) => x.signo_id !== id);
       return [...prev, { signo_id: id, nombre: signo.nombre, origen }];
     });
+  }
+
+  async function handleCreateCaso(e) {
+    e.preventDefault();
+    setError("");
+    setStatusMsg("");
+    setSavingCaso(true);
+    try {
+      let active = casoActivo;
+      if (!active) {
+        active = await apiRequest("/casos", {
+          method: "POST",
+          body: JSON.stringify({
+            paciente_id: pacienteId || null,
+            tipo,
+            peso_kg: pesoKg ? Number(pesoKg) : null,
+            texto_libre: textoLibre || null,
+            anamnesis: { modo: tipo, origen_triage: fromTriage },
+          }),
+        });
+      }
+
+      if (seleccionados.length > 0) {
+        const updated = await apiRequest(`/casos/${active.id}/signos`, {
+          method: "POST",
+          body: JSON.stringify(
+            seleccionados.map((s) => ({
+              signo_id: s.signo_id,
+              valor: "presente",
+              origen: s.origen,
+            }))
+          ),
+        });
+        setCasoActivo(updated);
+        setStatusMsg(
+          `Caso ${updated.tipo} guardado con ${updated.signos.length} signos confirmados. Ya puedes pasar a Asistencia Diagnóstica (P06) o complementar con RF04.`
+        );
+      } else {
+        setCasoActivo(active);
+        setStatusMsg(`Caso ${active.tipo} creado. Selecciona signos clínicos abajo o usa "Extraer signos con IA (RF04)".`);
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSavingCaso(false);
+    }
+  }
+
+  async function handleExtraerIA() {
+    if (!textoLibre.trim()) {
+      setError("Escribe primero la anamnesis en texto libre para usar la extracción asistida RF04.");
+      return;
+    }
+    setError("");
+    setLoadingRF04(true);
+    try {
+      let active = casoActivo;
+      if (!active) {
+        active = await apiRequest("/casos", {
+          method: "POST",
+          body: JSON.stringify({
+            paciente_id: pacienteId || null,
+            tipo,
+            peso_kg: pesoKg ? Number(pesoKg) : null,
+            texto_libre: textoLibre,
+            anamnesis: { modo: tipo, origen_triage: fromTriage },
+          }),
+        });
+        setCasoActivo(active);
+      }
+      const res = await apiRequest(`/casos/${active.id}/signos/extraer`, {
+        method: "POST",
+        body: JSON.stringify({ texto_libre: textoLibre }),
+      });
+      setSugeridos(res.signos_sugeridos || []);
+      setStatusMsg("Extracción RF04 lista (sin PII). Haz clic en los chips sugeridos para confirmarlos y guarda.");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoadingRF04(false);
+    }
   }
 
   async function handleGuardarSignos() {
@@ -211,13 +255,13 @@ export default function P05NuevoCaso() {
             marginBottom: 12,
           }}
         >
-          <h2 style={{ fontSize: 16 }}>Datos del paciente y atención</h2>
+          <h2 style={{ fontSize: 16 }}>Paso 1 · Paciente, tutor y anamnesis</h2>
           <button
             type="button"
             className="btn btn-outline"
             onClick={() => setShowNewPac((v) => !v)}
           >
-            {showNewPac ? "Cancelar nuevo paciente" : "+ Agregar paciente nuevo"}
+            {showNewPac ? "Cancelar nuevo paciente" : "+ Agregar paciente / tutor nuevo"}
           </button>
         </div>
 
@@ -233,7 +277,7 @@ export default function P05NuevoCaso() {
             }}
           >
             <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 10, color: "var(--brand)" }}>
-              Registro rápido de paciente felino (se selecciona automáticamente)
+              Registro rápido de paciente felino y tutor (se selecciona automáticamente)
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 10 }}>
               <div className="field">
@@ -275,7 +319,7 @@ export default function P05NuevoCaso() {
                 onChange={(e) => setUrgenciaSinTutor(e.target.checked)}
               />
               <label htmlFor="quick-pac-urg" style={{ fontSize: 13, fontWeight: 600 }}>
-                Urgencia rápida (completar datos del tutor después)
+                Urgencia rápida (completar datos del tutor después en P04)
               </label>
             </div>
 
@@ -286,6 +330,7 @@ export default function P05NuevoCaso() {
                   <input
                     id="quick-tutor-nombre"
                     required
+                    minLength={2}
                     placeholder="Nombre y apellido"
                     value={newTutorNombre}
                     onChange={(e) => setNewTutorNombre(e.target.value)}
@@ -296,6 +341,7 @@ export default function P05NuevoCaso() {
                   <input
                     id="quick-tutor-contacto"
                     required
+                    minLength={4}
                     placeholder="+56 9 ..."
                     value={newTutorContacto}
                     onChange={(e) => setNewTutorContacto(e.target.value)}
@@ -324,7 +370,7 @@ export default function P05NuevoCaso() {
             <div className="field">
               <label htmlFor="caso-pac">Paciente felino</label>
               <select id="caso-pac" value={pacienteId} onChange={(e) => setPacienteId(e.target.value)}>
-                <option value="">Sin vincular (o usa "+ Agregar paciente nuevo")</option>
+                <option value="">Sin vincular (o usa &quot;+ Agregar paciente / tutor nuevo&quot;)</option>
                 {pacientes.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.nombre} ({p.tutor_nombre})
@@ -357,82 +403,96 @@ export default function P05NuevoCaso() {
             />
           </div>
 
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <button type="submit" className="btn btn-brand">
-              1. Crear caso clínico
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+            <button type="submit" className="btn btn-brand" disabled={savingCaso}>
+              {savingCaso
+                ? "Guardando..."
+                : seleccionados.length > 0
+                  ? `Guardar caso y ${seleccionados.length} signos confirmados`
+                  : "1. Crear caso clínico"}
             </button>
-            {casoActivo && (
-              <button type="button" className="btn btn-outline" onClick={handleExtraerIA}>
-                2. Extraer signos asistido (RF04)
-              </button>
+            <button
+              type="button"
+              className="btn btn-outline"
+              disabled={loadingRF04 || !textoLibre.trim()}
+              onClick={handleExtraerIA}
+            >
+              {loadingRF04 ? "Analizando texto (RF04)..." : "Extraer signos con IA (RF04)"}
+            </button>
+            {casoActivo?.signos?.length > 0 && (
+              <Link to={`/asistencia?caso=${casoActivo.id}`} className="btn btn-brand">
+                Ver Asistencia Diagnóstica (P06) →
+              </Link>
             )}
           </div>
         </form>
       </section>
 
-      {casoActivo && (
-        <section className="card">
-          <h2 style={{ fontSize: 16, marginBottom: 10 }}>Confirmación humana de signos (RF04)</h2>
+      <section className="card">
+        <h2 style={{ fontSize: 16, marginBottom: 10 }}>
+          Paso 2 · Signos clínicos confirmados ({seleccionados.length} seleccionados)
+        </h2>
 
-          {sugeridos.length > 0 && (
-            <div style={{ marginBottom: 14 }}>
-              <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
-                Sugeridos por IA (haz clic para confirmar):
-              </div>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                {sugeridos.map((s) => {
-                  const active = seleccionados.some((x) => x.signo_id === s.signo_id);
-                  return (
-                    <button
-                      key={s.signo_id}
-                      type="button"
-                      className={`btn ${active ? "btn-brand" : "btn-outline"}`}
-                      onClick={() => toggleSigno(s, "ia_confirmado")}
-                    >
-                      {active ? "✓ " : "+ "}{s.nombre}
-                    </button>
-                  );
-                })}
-              </div>
+        {sugeridos.length > 0 && (
+          <div style={{ marginBottom: 14 }}>
+            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
+              Sugeridos por IA RF04 (haz clic para confirmar):
             </div>
-          )}
-
-          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
-            Catálogo guiado {fromTriage && seleccionados.length > 0 ? "(signos del triage precargados):" : ":"}
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {sugeridos.map((s) => {
+                const active = seleccionados.some((x) => x.signo_id === s.signo_id);
+                return (
+                  <button
+                    key={s.signo_id}
+                    type="button"
+                    className={`btn ${active ? "btn-brand" : "btn-outline"}`}
+                    onClick={() => toggleSigno(s, "ia_confirmado")}
+                  >
+                    {active ? "✓ " : "+ "}{s.nombre}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
-            {catalogoSignos.map((s) => {
-              const active = seleccionados.some((x) => x.signo_id === s.id);
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  className={`btn ${active ? "btn-brand" : "btn-outline"}`}
-                  onClick={() => toggleSigno(s, "guiado")}
-                >
-                  {active ? "✓ " : ""}{s.nombre}
-                </button>
-              );
-            })}
-          </div>
+        )}
 
+        <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
+          Catálogo guiado {fromTriage && seleccionados.length > 0 ? "(signos del triage precargados — puedes ajustar):" : "(haz clic para marcar):"}
+        </div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
+          {catalogoSignos.map((s) => {
+            const active = seleccionados.some((x) => x.signo_id === s.id);
+            return (
+              <button
+                key={s.id}
+                type="button"
+                className={`btn ${active ? "btn-brand" : "btn-outline"}`}
+                onClick={() => toggleSigno(s, "guiado")}
+              >
+                {active ? "✓ " : ""}{s.nombre}
+              </button>
+            );
+          })}
+        </div>
+
+        {casoActivo && (
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
             <button
               type="button"
-              className="btn btn-brand"
+              className="btn btn-outline"
               disabled={seleccionados.length === 0}
               onClick={handleGuardarSignos}
             >
-              3. Guardar {seleccionados.length} signos confirmados
+              Actualizar {seleccionados.length} signos en el caso
             </button>
             {casoActivo?.signos?.length > 0 && (
-              <Link to={`/asistencia?caso=${casoActivo.id}`} className="btn btn-outline">
+              <Link to={`/asistencia?caso=${casoActivo.id}`} className="btn btn-brand">
                 Ir a Asistencia Diagnóstica (P06) →
               </Link>
             )}
           </div>
-        </section>
-      )}
+        )}
+      </section>
     </div>
   );
 }

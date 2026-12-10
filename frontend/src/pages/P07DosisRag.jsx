@@ -32,6 +32,7 @@ function renderSafeFormattedText(text) {
 export default function P07DosisRag() {
   const [searchParams] = useSearchParams();
   const [casos, setCasos] = useState([]);
+  const [pacientesMap, setPacientesMap] = useState({});
   const [medicamentos, setMedicamentos] = useState([]);
   const [casoId, setCasoId] = useState("");
   const [dosisRefId, setDosisRefId] = useState("");
@@ -40,18 +41,30 @@ export default function P07DosisRag() {
 
   const [pregunta, setPregunta] = useState("");
   const [mensajes, setMensajes] = useState([]);
+  const [loadingChat, setLoadingChat] = useState(false);
   const [sagQuery, setSagQuery] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
     const paramCaso = searchParams.get("caso");
-    Promise.all([apiRequest("/casos"), apiRequest("/medicamentos")])
-      .then(([casosData, medsData]) => {
+    Promise.all([apiRequest("/casos"), apiRequest("/medicamentos"), apiRequest("/pacientes")])
+      .then(([casosData, medsData, pacsData]) => {
+        const map = {};
+        pacsData.forEach((p) => {
+          map[p.id] = p;
+        });
+        setPacientesMap(map);
         setCasos(casosData);
+
+        let selected = null;
         if (paramCaso && casosData.some((c) => c.id === paramCaso)) {
-          setCasoId(paramCaso);
+          selected = casosData.find((c) => c.id === paramCaso);
         } else if (casosData.length > 0) {
-          setCasoId(casosData[0].id);
+          selected = casosData[0];
+        }
+        if (selected) {
+          setCasoId(selected.id);
+          if (selected.peso_kg) setPesoKg(String(selected.peso_kg));
         }
         setMedicamentos(medsData);
         const firstMedWithRef = medsData.find((m) => m.dosis_referencia?.length > 0);
@@ -100,8 +113,9 @@ export default function P07DosisRag() {
 
   async function handleEnviarPregunta(e) {
     e.preventDefault();
-    if (!casoId || !pregunta.trim()) return;
+    if (!casoId || !pregunta.trim() || loadingChat) return;
     setError("");
+    setLoadingChat(true);
     try {
       await apiRequest(`/casos/${casoId}/chat`, {
         method: "POST",
@@ -112,7 +126,22 @@ export default function P07DosisRag() {
       setMensajes(updated);
     } catch (err) {
       setError(err.message);
+    } finally {
+      setLoadingChat(false);
     }
+  }
+
+  function handleSelectCaso(nextId) {
+    setCasoId(nextId);
+    setCalculo(null);
+    const found = casos.find((c) => c.id === nextId);
+    if (found?.peso_kg) setPesoKg(String(found.peso_kg));
+  }
+
+  function formatCasoLabel(c) {
+    const pac = c.paciente_id ? pacientesMap[c.paciente_id] : null;
+    const pacTxt = pac ? `${pac.nombre} (${pac.tutor_nombre})` : "Sin paciente";
+    return `${pacTxt} · ${c.tipo.toUpperCase()} · ${c.peso_kg ?? "s/p"} kg · ${new Date(c.creado_en).toLocaleDateString()}`;
   }
 
   return (
@@ -127,13 +156,12 @@ export default function P07DosisRag() {
         </div>
       )}
 
-      <div className="field" style={{ maxWidth: 420 }}>
+      <div className="field" style={{ maxWidth: 520 }}>
         <label htmlFor="p07-caso">Caso clínico activo</label>
-        <select id="p07-caso" value={casoId} onChange={(e) => setCasoId(e.target.value)}>
+        <select id="p07-caso" value={casoId} onChange={(e) => handleSelectCaso(e.target.value)}>
           {casos.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.tipo.toUpperCase()} · {c.peso_kg ?? "s/p"} kg ·{" "}
-              {new Date(c.creado_en).toLocaleDateString()}
+              {formatCasoLabel(c)}
             </option>
           ))}
         </select>
@@ -254,8 +282,8 @@ export default function P07DosisRag() {
               onChange={(e) => setPregunta(e.target.value)}
               placeholder="Ej. ¿Qué signos presenta la obstrucción uretral felina?"
             />
-            <button type="submit" className="btn btn-brand" disabled={!casoId}>
-              Consultar
+            <button type="submit" className="btn btn-brand" disabled={!casoId || loadingChat}>
+              {loadingChat ? "Consultando Gemini..." : "Consultar"}
             </button>
           </form>
         </section>

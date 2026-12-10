@@ -1,41 +1,64 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { apiRequest } from "../api/client";
 
 export default function P06Asistencia() {
   const [searchParams] = useSearchParams();
   const [casos, setCasos] = useState([]);
+  const [pacientesMap, setPacientesMap] = useState({});
   const [selectedId, setSelectedId] = useState("");
   const [sugerencias, setSugerencias] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    const paramCaso = searchParams.get("caso");
-    apiRequest("/casos")
-      .then((data) => {
-        setCasos(data);
-        if (paramCaso && data.some((c) => c.id === paramCaso)) {
-          setSelectedId(paramCaso);
-        } else if (data.length > 0) {
-          setSelectedId(data[0].id);
-        }
-      })
-      .catch((err) => setError(err.message));
-  }, [searchParams]);
-
-  async function handleCalcular() {
-    if (!selectedId) return;
+  const calcularParaCaso = useCallback(async (id) => {
+    if (!id) return;
     setError("");
     setLoading(true);
     try {
-      const res = await apiRequest(`/casos/${selectedId}/sugerencias`, { method: "POST" });
+      const res = await apiRequest(`/casos/${id}/sugerencias`, { method: "POST" });
       setSugerencias(res);
     } catch (err) {
+      setSugerencias([]);
       setError(err.message);
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    const paramCaso = searchParams.get("caso");
+    Promise.all([apiRequest("/casos"), apiRequest("/pacientes")])
+      .then(([casosData, pacsData]) => {
+        const map = {};
+        pacsData.forEach((p) => {
+          map[p.id] = p;
+        });
+        setPacientesMap(map);
+        setCasos(casosData);
+
+        let target = null;
+        if (paramCaso && casosData.some((c) => c.id === paramCaso)) {
+          target = casosData.find((c) => c.id === paramCaso);
+        } else if (casosData.length > 0) {
+          target = casosData[0];
+        }
+        if (target) {
+          setSelectedId(target.id);
+          if ((target.signos?.length || 0) > 0) {
+            calcularParaCaso(target.id);
+          }
+        }
+      })
+      .catch((err) => setError(err.message));
+  }, [searchParams, calcularParaCaso]);
+
+  const activeCaso = casos.find((c) => c.id === selectedId) || null;
+
+  function formatCasoLabel(c) {
+    const pac = c.paciente_id ? pacientesMap[c.paciente_id] : null;
+    const pacTxt = pac ? `${pac.nombre} (${pac.tutor_nombre})` : "Sin paciente";
+    return `${pacTxt} · ${c.tipo.toUpperCase()} · ${c.signos?.length || 0} signos · ${new Date(c.creado_en).toLocaleDateString()}`;
   }
 
   return (
@@ -52,17 +75,25 @@ export default function P06Asistencia() {
 
       <section className="card" style={{ marginBottom: 20 }}>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
-          <div className="field" style={{ flex: 1, minWidth: 240, marginBottom: 0 }}>
+          <div className="field" style={{ flex: 1, minWidth: 260, marginBottom: 0 }}>
             <label htmlFor="p06-caso">Seleccionar caso clínico</label>
             <select
               id="p06-caso"
               value={selectedId}
-              onChange={(e) => setSelectedId(e.target.value)}
+              onChange={(e) => {
+                const nextId = e.target.value;
+                setSelectedId(nextId);
+                const found = casos.find((c) => c.id === nextId);
+                if (found && (found.signos?.length || 0) > 0) {
+                  calcularParaCaso(nextId);
+                } else {
+                  setSugerencias([]);
+                }
+              }}
             >
               {casos.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.tipo.toUpperCase()} · {c.signos?.length || 0} signos ·{" "}
-                  {new Date(c.creado_en).toLocaleDateString()}
+                  {formatCasoLabel(c)}
                 </option>
               ))}
             </select>
@@ -71,9 +102,9 @@ export default function P06Asistencia() {
             type="button"
             className="btn btn-brand"
             disabled={!selectedId || loading}
-            onClick={handleCalcular}
+            onClick={() => calcularParaCaso(selectedId)}
           >
-            {loading ? "Calculando..." : "Calcular ranking determinista"}
+            {loading ? "Calculando..." : "Recalcular ranking determinista"}
           </button>
           {selectedId && (
             <Link to={`/dosis-rag?caso=${selectedId}`} className="btn btn-outline">
@@ -81,13 +112,27 @@ export default function P06Asistencia() {
             </Link>
           )}
         </div>
+
+        {activeCaso && activeCaso.signos?.length > 0 && (
+          <div style={{ marginTop: 12, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+            <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ink-secondary)" }}>
+              Signos confirmados:
+            </span>
+            {activeCaso.signos.map((s) => (
+              <span key={s.signo_id} className="badge badge-neutral">
+                {s.nombre}
+              </span>
+            ))}
+          </div>
+        )}
       </section>
 
       {sugerencias.length === 0 ? (
         <section className="card">
           <p style={{ color: "var(--ink-secondary)" }}>
-            Selecciona un caso con signos confirmados y presiona calcular para ver el ranking
-            determinista con citas del manual clínico.
+            {loading
+              ? "Calculando ranking determinista..."
+              : "Selecciona un caso con signos confirmados para ver el ranking determinista con citas del manual clínico."}
           </p>
         </section>
       ) : (
