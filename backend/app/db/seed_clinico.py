@@ -53,6 +53,7 @@ SIGNOS_BASE = [
     ("OTORREA_PRURITO_OTICO", "Secreción ótica / sacudida de cabeza", "dermatologico"),
     ("CONVULSIONES_TEMBLORES", "Convulsiones / temblores / ataxia", "neurologico"),
     ("HIPERSALIVACION", "Hipersalivación / ptialismo", "neurologico"),
+    ("SECRECION_OCULAR", "Secreción ocular / ojo rojo / quemosis", "oftalmologico"),
 ]
 
 FICHAS_REALES = [
@@ -184,6 +185,7 @@ FICHAS_REALES = [
             ("ANOREXIA", Decimal("0.700")),
             ("DISNEA", Decimal("0.600")),
             ("HALITOSIS_ULCERAS", Decimal("0.550")),
+            ("SECRECION_OCULAR", Decimal("0.750")),
         ],
         "contenido": (
             "Enfermedad respiratoria vírica felina causada principalmente por virus herpes "
@@ -517,6 +519,49 @@ FICHAS_REALES = [
             "orales muy dolorosas, disminución del apetito (anorexia), ptialismo y fiebre.\n"
             "Manejo terapéutico: profilaxis e higiene oral con lavados de clorhexidina, antibioterapia "
             "(amoxicilina + ácido clavulánico, metronidazol o clindamicina) e inmunosupresores como prednisona."
+        ),
+    },
+    # --- OFTALMOLOGÍA FELINA ---
+    {
+        "codigo": "CONJUNTIVITIS_FELINA",
+        "nombre": "Conjuntivitis Felina (Infecciosa / HVF-1 / Chlamydophila / Alérgica)",
+        "es_emergencia": False,
+        "pagina": "256",
+        "reglas": [
+            ("SECRECION_OCULAR", Decimal("0.950")),
+            ("ESTORNUDOS", Decimal("0.600")),
+            ("SECRECION_NASAL", Decimal("0.550")),
+        ],
+        "contenido": (
+            "La conjuntivitis felina es la inflamación de la conjuntiva ocular de etiología infecciosa "
+            "(vírica como HVF-1, bacteriana como Chlamydophila/Mycoplasma, fúngica o parasitaria), "
+            "no infecciosa (alérgica, química o mecánica) o por alteraciones de la lágrima.\n"
+            "Signos clínicos (p. 256): hiperemia conjuntival, edema (quemosis), secreción ocular, "
+            "prurito-escozor, lagrimeo e hipertrofia folicular, sin alteración pupilar ni variación "
+            "de la presión intraocular (PIO) ni fijación de fluoresceína.\n"
+            "Diagnóstico y tratamiento: examen físico, test de Schirmer, citología, PCR, tinción con "
+            "fluoresceína para descartar úlcera; tratamiento etiológico, irrigaciones de limpieza y lágrimas artificiales."
+        ),
+    },
+    {
+        "codigo": "UVEITIS_FELINA",
+        "nombre": "Uveítis Felina (Anterior / Posterior)",
+        "es_emergencia": True,
+        "pagina": "253",
+        "reglas": [
+            ("SECRECION_OCULAR", Decimal("0.900")),
+            ("FIEBRE", Decimal("0.550")),
+            ("LETARGICO", Decimal("0.550")),
+        ],
+        "contenido": (
+            "La uveítis es la inflamación del tracto uveal (iris, cuerpos ciliares o coroides) de "
+            "origen endógeno (infecciosas sistémicas felinas como PIF/FIV/FeLV/Toxoplasma, inmunomediadas "
+            "o tumorales) o exógeno (traumatismos o lesiones corneales).\n"
+            "Signos clínicos (p. 253): dolor ocular, ojo rojo, quemosis, miosis, reducción característica "
+            "de la PIO, efecto Tyndall, hipopión, hifema, precipitados corneales, edema corneal y "
+            "posible pérdida de visión en uveítis posteriores.\n"
+            "Diagnóstico: exploración con lámpara de hendidura, tonometría (PIO disminuida) y "
+            "oftalmoscopia; descartar siempre causas sistémicas felinas para prevenir glaucoma o sinequias."
         ),
     },
     # --- INTOXICACIONES FELINAS ---

@@ -100,6 +100,7 @@ const SINTOMAS_SUTILES = [
   { label: "No come / inapetencia", signos: ["ANOREXIA"] },
   { label: "Decaído / duerme más de lo normal", signos: ["LETARGICO"] },
   { label: "Estornudos o mocos (resfriado)", signos: ["ESTORNUDOS", "SECRECION_NASAL"] },
+  { label: "Ojo rojo, lagañas o secreción ocular", signos: ["SECRECION_OCULAR"] },
   { label: "Tos o silbido al respirar", signos: ["TOS"] },
   { label: "Toma mucha agua / orina mucho", signos: ["POLIDIPSIA", "POLIURIA"] },
   { label: "Baja de peso", signos: ["PERDIDA_PESO"] },
