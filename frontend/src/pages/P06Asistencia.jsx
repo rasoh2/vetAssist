@@ -161,11 +161,27 @@ export default function P06Asistencia() {
                 </strong>
               </div>
               <p style={{ marginBottom: 8 }}>{s.explicacion}</p>
-              <div style={{ fontSize: 13, color: "var(--ink-secondary)" }}>
-                Fuente:{" "}
-                {s.citas
-                  .map((c) => `${c.fuente} (${c.autor}, p. ${c.pagina})`)
-                  .join(" · ")}
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: 10,
+                }}
+              >
+                <div style={{ fontSize: 13, color: "var(--ink-secondary)" }}>
+                  Fuente:{" "}
+                  {s.citas
+                    .map((c) => `${c.fuente} (${c.autor}, p. ${c.pagina})`)
+                    .join(" · ")}
+                </div>
+                <Link
+                  to={`/dosis-rag?caso=${selectedId}&enfermedad=${encodeURIComponent(s.enfermedad_nombre)}&autocalc=1`}
+                  className="btn btn-brand"
+                >
+                  Elegir y calcular medicamento →
+                </Link>
               </div>
             </article>
           ))}

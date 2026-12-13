@@ -29,8 +29,30 @@ function renderSafeFormattedText(text) {
   });
 }
 
+function matchDrugRegForDisease(enfermedadNombre) {
+  const n = String(enfermedadNombre || "").toLowerCase();
+  if (n.includes("asma") || n.includes("bronquial")) return { reg: "SAG-VET-2015-003", sagSearch: "predniso" };
+  if (n.includes("cardiomiopat") || n.includes("pleural") || n.includes("edema")) {
+    return { reg: "SAG-VET-2015-004", sagSearch: "furosemida" };
+  }
+  if (n.includes("hepátic") || n.includes("hepatic") || n.includes("lipidosis")) {
+    return { reg: "SAG-VET-2015-007", sagSearch: "ursodesoxi" };
+  }
+  if (n.includes("rodenticida")) return { reg: "SAG-VET-2015-008", sagSearch: "vitamina" };
+  if (n.includes("gingivoestomatitis")) return { reg: "SAG-VET-2015-006", sagSearch: "clindamicina" };
+  if (n.includes("inmunodeficiencia") || n.includes("fiv")) {
+    return { reg: "SAG-VET-2015-005", sagSearch: "metronidazol" };
+  }
+  if (n.includes("respiratoria") || n.includes("conjuntivitis") || n.includes("leucemia") || n.includes("felv")) {
+    return { reg: "SAG-VET-2015-002", sagSearch: "doxiciclina" };
+  }
+  return { reg: "SAG-VET-2015-001", sagSearch: "amoxicilina" };
+}
+
 export default function P07DosisRag() {
   const [searchParams] = useSearchParams();
+  const enfermedadElegida = searchParams.get("enfermedad") || "";
+  const autoCalc = searchParams.get("autocalc") === "1";
   const [casos, setCasos] = useState([]);
   const [pacientesMap, setPacientesMap] = useState({});
   const [medicamentos, setMedicamentos] = useState([]);
@@ -67,11 +89,41 @@ export default function P07DosisRag() {
           if (selected.peso_kg) setPesoKg(String(selected.peso_kg));
         }
         setMedicamentos(medsData);
-        const firstMedWithRef = medsData.find((m) => m.dosis_referencia?.length > 0);
-        if (firstMedWithRef) setDosisRefId(String(firstMedWithRef.dosis_referencia[0].id));
+
+        let chosenRef = null;
+        if (enfermedadElegida) {
+          const hint = matchDrugRegForDisease(enfermedadElegida);
+          const matchedMed = medsData.find(
+            (m) => m.registro_sag === hint.reg && m.dosis_referencia?.length > 0
+          );
+          if (matchedMed) {
+            chosenRef = matchedMed.dosis_referencia[0];
+            setSagQuery(hint.sagSearch);
+          }
+        }
+        if (!chosenRef) {
+          const firstMedWithRef = medsData.find((m) => m.dosis_referencia?.length > 0);
+          if (firstMedWithRef) chosenRef = firstMedWithRef.dosis_referencia[0];
+        }
+        if (chosenRef) {
+          setDosisRefId(String(chosenRef.id));
+          if (autoCalc && selected) {
+            const pesoCalculo = selected.peso_kg ? String(selected.peso_kg) : "4.0";
+            apiRequest("/dosis/calcular", {
+              method: "POST",
+              body: JSON.stringify({
+                caso_id: selected.id,
+                dosis_referencia_id: Number(chosenRef.id),
+                peso_kg: pesoCalculo,
+              }),
+            })
+              .then(setCalculo)
+              .catch((err) => setError(err.message));
+          }
+        }
       })
       .catch((err) => setError(err.message));
-  }, [searchParams]);
+  }, [searchParams, enfermedadElegida, autoCalc]);
 
   useEffect(() => {
     if (!casoId) return;
@@ -153,6 +205,12 @@ export default function P07DosisRag() {
       {error && (
         <div className="alert alert-danger" role="alert">
           {error}
+        </div>
+      )}
+
+      {enfermedadElegida && (
+        <div className="alert alert-ok" role="status">
+          <strong>Orientación seleccionada desde P06:</strong> {enfermedadElegida} — medicamento de referencia precargado y dosis calculada automáticamente según peso del paciente (validar siempre criterio médico veterinario).
         </div>
       )}
 
