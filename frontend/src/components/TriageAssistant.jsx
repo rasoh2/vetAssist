@@ -275,12 +275,13 @@ export default function TriageAssistant({ onComplete = null, onSkip = null }) {
           </div>
           <p style={{ fontSize: 17, fontWeight: 700, margin: "6px 0 4px" }}>{currentStep.pregunta}</p>
           <p style={{ fontSize: 13, color: "var(--ink-secondary)", marginBottom: 14 }}>{currentStep.ayuda}</p>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {currentStep.opciones.map((op) => (
               <button
                 key={op.label}
                 type="button"
                 className={`btn ${op.redFlag ? "btn-danger" : "btn-brand"}`}
+                style={{ width: "100%", justifyContent: "flex-start", textAlign: "left" }}
                 onClick={() => handleAnswer(op)}
               >
                 {op.label}
@@ -288,7 +289,7 @@ export default function TriageAssistant({ onComplete = null, onSkip = null }) {
             ))}
           </div>
           {onSkip && (
-            <div style={{ marginTop: 12 }}>
+            <div style={{ marginTop: 10 }}>
               <button
                 type="button"
                 style={{
@@ -297,7 +298,10 @@ export default function TriageAssistant({ onComplete = null, onSkip = null }) {
                   color: "var(--ink-secondary)",
                   textDecoration: "underline",
                   cursor: "pointer",
-                  fontSize: 12,
+                  fontSize: 13,
+                  minHeight: 44,
+                  display: "inline-flex",
+                  alignItems: "center",
                 }}
                 onClick={onSkip}
               >

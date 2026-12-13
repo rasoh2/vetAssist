@@ -107,7 +107,7 @@ export default function P08AdminUsuarios() {
         <h2 style={{ fontSize: 16, marginBottom: 12 }}>Crear nuevo usuario</h2>
         <form
           onSubmit={handleCreate}
-          style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}
+          style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 180px), 1fr))", gap: 12 }}
         >
           <div className="field">
             <label htmlFor="new-u-email">Correo</label>
@@ -154,7 +154,7 @@ export default function P08AdminUsuarios() {
 
       <section className="card table-wrap">
         <h2 style={{ fontSize: 16, marginBottom: 12 }}>Usuarios registrados ({users.length})</h2>
-        <table>
+        <table className="table-cards">
           <thead>
             <tr>
               <th>Nombre / Correo</th>
@@ -166,24 +166,24 @@ export default function P08AdminUsuarios() {
           <tbody>
             {users.map((u) => (
               <tr key={u.id}>
-                <td>
+                <td data-label="Usuario">
                   <strong>{u.nombre}</strong>
                   <div style={{ fontSize: 12, color: "var(--ink-secondary)" }}>{u.email}</div>
                 </td>
-                <td>
+                <td data-label="Perfil">
                   {u.rol}
                   {u.perfil_clinico
                     ? ` · ${u.perfil_clinico === "enfermero" ? "técnico veterinario" : "veterinario"}`
                     : ""}
                 </td>
-                <td>
+                <td data-label="Estado">
                   <span className={`badge ${u.activo ? "badge-ok" : "badge-danger"}`}>
                     {u.activo ? "Activo" : "Inactivo"}
                   </span>{" "}
                   {u.bloqueada && <span className="badge badge-danger">Bloqueada (5x)</span>}{" "}
                   {u.debe_cambiar_clave && <span className="badge badge-warning">Clave temporal</span>}
                 </td>
-                <td style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <td data-label="Acciones" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   {u.bloqueada && (
                     <button type="button" className="btn btn-brand" onClick={() => handleUnlock(u.id)}>
                       Desbloquear

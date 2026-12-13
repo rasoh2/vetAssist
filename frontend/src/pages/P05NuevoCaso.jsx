@@ -309,7 +309,7 @@ export default function P05NuevoCaso() {
                 <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 10, color: "var(--brand)" }}>
                   Registro rápido de paciente felino y tutor (se selecciona automáticamente)
                 </div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 10 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 170px), 1fr))", gap: 10 }}>
                   <div className="field">
                     <label htmlFor="quick-pac-nombre">Nombre del gato *</label>
                     <input
@@ -354,7 +354,7 @@ export default function P05NuevoCaso() {
                 </div>
 
                 {!urgenciaSinTutor && (
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10 }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 180px), 1fr))", gap: 10 }}>
                     <div className="field">
                       <label htmlFor="quick-tutor-nombre">Tutor responsable *</label>
                       <input
@@ -372,6 +372,7 @@ export default function P05NuevoCaso() {
                         id="quick-tutor-contacto"
                         required
                         minLength={4}
+                        autoCapitalize="none"
                         placeholder="+56 9 ..."
                         value={newTutorContacto}
                         onChange={(e) => setNewTutorContacto(e.target.value)}
@@ -387,7 +388,7 @@ export default function P05NuevoCaso() {
             )}
 
             <form onSubmit={handleGuardarYContinuar}>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 180px), 1fr))", gap: 12 }}>
                 {(!fromTriage || manualOverride) && (
                   <div className="field">
                     <label htmlFor="caso-tipo">Modalidad</label>
@@ -413,6 +414,7 @@ export default function P05NuevoCaso() {
                   <input
                     id="caso-peso"
                     type="number"
+                    inputMode="decimal"
                     step="0.1"
                     min="0.1"
                     max="15.0"

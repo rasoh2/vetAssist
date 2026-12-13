@@ -124,7 +124,7 @@ export default function P04Pacientes() {
         <h2 style={{ fontSize: 16, marginBottom: 12 }}>Registrar paciente y tutor</h2>
         <form
           onSubmit={handleCreate}
-          style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}
+          style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 180px), 1fr))", gap: 12 }}
         >
           <div className="field">
             <label htmlFor="pac-nombre">Nombre del gato</label>
@@ -155,6 +155,7 @@ export default function P04Pacientes() {
               id="pac-contacto"
               required
               minLength={4}
+              autoCapitalize="none"
               value={tutorContacto}
               onChange={(e) => setTutorContacto(e.target.value)}
               placeholder="+56 9 ..."
@@ -192,7 +193,7 @@ export default function P04Pacientes() {
           </div>
           <form
             onSubmit={handleSaveEdit}
-            style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}
+            style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 180px), 1fr))", gap: 12 }}
           >
             <div className="field">
               <label htmlFor="edit-pac-nombre">Nombre del gato</label>
@@ -222,6 +223,7 @@ export default function P04Pacientes() {
                 id="edit-pac-contacto"
                 required
                 minLength={4}
+                autoCapitalize="none"
                 value={editTutorContacto}
                 onChange={(e) => setEditTutorContacto(e.target.value)}
               />
@@ -266,15 +268,17 @@ export default function P04Pacientes() {
               minHeight: 44,
               padding: "8px 12px",
               borderRadius: 10,
-              border: "1.5px solid var(--border)",
-              minWidth: 230,
+              border: "1.5px solid var(--border-strong)",
+              width: "100%",
+              maxWidth: 320,
+              minWidth: 0,
             }}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar gato, tutor o teléfono..."
           />
         </div>
-        <table>
+        <table className="table-cards">
           <thead>
             <tr>
               <th>Paciente</th>
@@ -287,11 +291,11 @@ export default function P04Pacientes() {
           <tbody>
             {filteredPacientes.map((p) => (
               <tr key={p.id}>
-                <td><strong>{p.nombre}</strong></td>
-                <td>{p.sexo} · {p.esterilizado ? "Esterilizado" : "Entero"}</td>
-                <td>{p.tutor_nombre}</td>
-                <td>{p.tutor_contacto}</td>
-                <td style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <td data-label="Paciente"><strong>{p.nombre}</strong></td>
+                <td data-label="Sexo">{p.sexo} · {p.esterilizado ? "Esterilizado" : "Entero"}</td>
+                <td data-label="Tutor">{p.tutor_nombre}</td>
+                <td data-label="Contacto">{p.tutor_contacto}</td>
+                <td data-label="Acciones" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   <button type="button" className="btn btn-outline" onClick={() => startEdit(p)}>
                     Editar
                   </button>

@@ -82,7 +82,7 @@ export default function P03Inicio() {
             Aún no tienes casos registrados. Responde el asistente de arriba para iniciar una atención guiada.
           </p>
         ) : (
-          <table>
+          <table className="table-cards">
             <thead>
               <tr>
                 <th>Paciente</th>
@@ -97,19 +97,19 @@ export default function P03Inicio() {
             <tbody>
               {casos.map((c) => (
                 <tr key={c.id}>
-                  <td>
+                  <td data-label="Paciente">
                     <strong>{c.paciente_id ? pacientesMap[c.paciente_id] || "Paciente felino" : "Sin vincular"}</strong>
                   </td>
-                  <td>
+                  <td data-label="Tipo">
                     <span className={`badge ${c.tipo === "emergencia" ? "badge-danger" : "badge-neutral"}`}>
                       {c.tipo}
                     </span>
                   </td>
-                  <td>{c.estado}</td>
-                  <td>{c.peso_kg ?? "—"}</td>
-                  <td>{c.signos?.length || 0} confirmados</td>
-                  <td>{new Date(c.creado_en).toLocaleString()}</td>
-                  <td>
+                  <td data-label="Estado">{c.estado}</td>
+                  <td data-label="Peso (kg)">{c.peso_kg ?? "—"}</td>
+                  <td data-label="Signos">{c.signos?.length || 0} confirmados</td>
+                  <td data-label="Fecha">{new Date(c.creado_en).toLocaleString()}</td>
+                  <td data-label="Acción">
                     <Link to={`/asistencia?caso=${c.id}`} className="btn btn-outline">
                       Revisar caso →
                     </Link>
@@ -128,7 +128,7 @@ export default function P03Inicio() {
         {fichasRevision.length === 0 ? (
           <p style={{ color: "var(--ink-secondary)" }}>No hay fichas esperando validación clínica.</p>
         ) : (
-          <table>
+          <table className="table-cards">
             <thead>
               <tr>
                 <th>Enfermedad</th>
@@ -142,18 +142,18 @@ export default function P03Inicio() {
                 const canValidate = !f.revisor_id && f.redactor_id !== user?.id;
                 return (
                   <tr key={f.id}>
-                    <td>
+                    <td data-label="Enfermedad">
                       <strong>{f.enfermedad_nombre}</strong> (v{f.version})
                     </td>
-                    <td>{f.fuente_titulo} · p. {f.pagina}</td>
-                    <td>
+                    <td data-label="Fuente">{f.fuente_titulo} · p. {f.pagina}</td>
+                    <td data-label="Estado">
                       {f.revisor_id ? (
                         <span className="badge badge-ok">Validada</span>
                       ) : (
                         <span className="badge badge-warning">Pendiente</span>
                       )}
                     </td>
-                    <td>
+                    <td data-label="Acción">
                       {canValidate ? (
                         <button
                           type="button"

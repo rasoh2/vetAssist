@@ -265,6 +265,7 @@ export default function P07DosisRag() {
               <input
                 id="p07-peso"
                 type="number"
+                inputMode="decimal"
                 step="0.01"
                 min="0.1"
                 max="15.0"
@@ -375,8 +376,10 @@ export default function P07DosisRag() {
               minHeight: 44,
               padding: "8px 12px",
               borderRadius: 10,
-              border: "1.5px solid var(--border)",
-              minWidth: 240,
+              border: "1.5px solid var(--border-strong)",
+              width: "100%",
+              maxWidth: 320,
+              minWidth: 0,
             }}
             value={sagQuery}
             onChange={(e) => setSagQuery(e.target.value)}
@@ -385,7 +388,7 @@ export default function P07DosisRag() {
         </div>
 
         <div className="table-wrap">
-          <table>
+          <table className="table-cards">
             <thead>
               <tr>
                 <th>Registro SAG</th>
@@ -397,10 +400,10 @@ export default function P07DosisRag() {
             <tbody>
               {filteredSag.map((m) => (
                 <tr key={m.id}>
-                  <td><strong>{m.registro_sag}</strong></td>
-                  <td>{m.nombre_comercial}</td>
-                  <td>{m.principio_activo}</td>
-                  <td>
+                  <td data-label="Registro SAG"><strong>{m.registro_sag}</strong></td>
+                  <td data-label="Producto">{m.nombre_comercial}</td>
+                  <td data-label="Principio">{m.principio_activo}</td>
+                  <td data-label="Condición">
                     <span className={`badge ${m.activo ? "badge-ok" : "badge-danger"}`}>
                       {m.condicion_venta}
                     </span>

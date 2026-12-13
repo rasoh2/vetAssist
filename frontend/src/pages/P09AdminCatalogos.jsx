@@ -118,6 +118,7 @@ export default function P09AdminCatalogos() {
             aria-label="Archivo CSV o Excel SAG"
             type="file"
             accept=".csv,.xls,text/csv,application/vnd.ms-excel"
+            style={{ maxWidth: "100%" }}
             onChange={(e) => setFile(e.target.files?.[0] || null)}
           />
           <button type="submit" className="btn btn-brand" disabled={!file}>
@@ -173,7 +174,7 @@ export default function P09AdminCatalogos() {
           Redactar nueva versión de ficha clínica (revisión cruzada)
         </h2>
         <form onSubmit={handleCreateFicha}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 180px), 1fr))", gap: 12 }}>
             <div className="field">
               <label htmlFor="ficha-enf">Enfermedad felina</label>
               <select id="ficha-enf" value={enfId} onChange={(e) => setEnfId(e.target.value)}>
@@ -221,7 +222,7 @@ export default function P09AdminCatalogos() {
 
       <section className="card table-wrap" style={{ marginBottom: 20 }}>
         <h2 style={{ fontSize: 16, marginBottom: 10 }}>Fichas clínicas ({fichas.length})</h2>
-        <table>
+        <table className="table-cards">
           <thead>
             <tr>
               <th>Enfermedad</th>
@@ -233,14 +234,14 @@ export default function P09AdminCatalogos() {
           <tbody>
             {fichas.map((f) => (
               <tr key={f.id}>
-                <td><strong>{f.enfermedad_nombre}</strong> (v{f.version})</td>
-                <td>{f.fuente_titulo} · p. {f.pagina}</td>
-                <td>
+                <td data-label="Enfermedad"><strong>{f.enfermedad_nombre}</strong> (v{f.version})</td>
+                <td data-label="Fuente">{f.fuente_titulo} · p. {f.pagina}</td>
+                <td data-label="Estado">
                   <span className={`badge ${f.estado === "publicada" ? "badge-ok" : "badge-warning"}`}>
                     {f.estado}
                   </span>
                 </td>
-                <td>
+                <td data-label="Acción">
                   {f.estado === "en_revision" && f.revisor_id ? (
                     <button type="button" className="btn btn-brand" onClick={() => handlePublicarFicha(f.id)}>
                       Publicar + Indexar
@@ -259,7 +260,7 @@ export default function P09AdminCatalogos() {
 
       <section className="card table-wrap">
         <h2 style={{ fontSize: 16, marginBottom: 10 }}>Registro de auditoría (últimos {auditoria.length} eventos)</h2>
-        <table>
+        <table className="table-cards">
           <thead>
             <tr>
               <th>ID</th>
@@ -271,10 +272,10 @@ export default function P09AdminCatalogos() {
           <tbody>
             {auditoria.map((a) => (
               <tr key={a.id}>
-                <td>#{a.id}</td>
-                <td><strong>{a.accion}</strong></td>
-                <td>{a.entidad}</td>
-                <td>{new Date(a.creado_en).toLocaleString()}</td>
+                <td data-label="ID">#{a.id}</td>
+                <td data-label="Acción"><strong>{a.accion}</strong></td>
+                <td data-label="Entidad">{a.entidad}</td>
+                <td data-label="Fecha">{new Date(a.creado_en).toLocaleString()}</td>
               </tr>
             ))}
           </tbody>
