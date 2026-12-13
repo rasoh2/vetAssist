@@ -543,7 +543,7 @@ export default function P05NuevoCaso() {
               </div>
 
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-                <button type="submit" className="btn btn-brand" disabled={savingCaso}>
+                <button type="submit" className="btn btn-advance" disabled={savingCaso}>
                   {savingCaso
                     ? "Guardando y evaluando..."
                     : "Guardar y ver diagnóstico diferencial →"}

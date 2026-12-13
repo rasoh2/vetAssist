@@ -31,7 +31,7 @@
 
 | Participante | Dispositivo (Móvil / PC) | Escenario A (Meta `< 120 s`) | Escenario B (Meta `< 300 s`) | Completó sin ayuda (Sí/No) | Facilidad percibida (1–5) | Observación / Mejora sugerida |
 |---|---|---|---|---|---|---|
-| Participante 1 *(iniciales)* | Móvil / PC | `__:__` | `__:__` | Sí / No | `/5` | *(anotar comentario real)* |
+| `M.O.` *(Mia Ortega, 4° medio)* | Móvil | `01:50` (`110 s`) | `03:00` (`180 s`) | Sí | `5/5` | Fue fácil; sugiere cambiar el color del botón inferior para avanzar/continuar y diferenciarlo de los demás botones. |
 | Participante 2 *(iniciales)* | Móvil / PC | `__:__` | `__:__` | Sí / No | `/5` | *(anotar comentario real)* |
 | Participante 3 *(iniciales)* | Móvil / PC | `__:__` | `__:__` | Sí / No | `/5` | *(anotar comentario real)* |
 
@@ -39,5 +39,5 @@
 
 ## 4. Cierre e Iteración del Diseño (para Sección 5.1.4 del Informe EVA 3)
 Anotar aquí las **1 a 3 mejoras concretas** aplicadas al código tras revisar los comentarios reales de los participantes (junto al hash del commit en Git):
-1. *(Ejemplo: agregar buscador de los 228 medicamentos SAG en `P07` o botón rápido "Ver sugerencias" directo desde `P05` al confirmar signos).*
-2. *(Completar con el hallazgo real de la prueba).*
+1. **Diferenciar visualmente el botón inferior de avance (`P05` y `P06`):** Tras la observación real de `M.O.` en móvil (confusión visual entre los chips seleccionados `.btn-brand` y el botón inferior `"Guardar y ver diagnóstico diferencial →"`), se creó la clase `.btn-advance` (`#1d4ed8`, azul clínico de alto contraste WCAG AA) en [tokens.css](file:///c:/Users/sebas/Desktop/VetAssist/frontend/src/styles/tokens.css) y se aplicó en [P05NuevoCaso.jsx](file:///c:/Users/sebas/Desktop/VetAssist/frontend/src/pages/P05NuevoCaso.jsx) y [P06Asistencia.jsx](file:///c:/Users/sebas/Desktop/VetAssist/frontend/src/pages/P06Asistencia.jsx).
+2. *(Completar si surge otro hallazgo en el segundo participante).*

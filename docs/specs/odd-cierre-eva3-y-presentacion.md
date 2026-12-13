@@ -31,8 +31,8 @@ Este documento define la lista operativa de cierre para terminar **VetAssist** s
 
 #### `ODD-CIERRE-01` · Coherencia numérica del Informe Final EVA 3
 - **Por qué:** En `docs/entregables_eva3/generar_informe_eva3.py` y el `.docx` resultante coexisten cifras nuevas (**25 fichas** / **258 medicamentos**) con menciones heredadas (**5 fichas** / **230 medicamentos** en Secciones 5.4.2, 5.4.3 y 7.1).
-- [ ] **A1.1** Unificar las menciones heredadas en `docs/entregables_eva3/generar_informe_eva3.py` (`25 fichas clínicas` y `258 medicamentos en catálogo: 228 SAG + 30 posológicos`).
-- [ ] **A1.2** Revisar que `Tabla 4` (`RNF05`), `Tabla 7` (`PU-UX`) y `Tabla 9` (`T18`) queden listas para recibir los tiempos reales de `PU-UX` apenas se ejecute.
+- [x] **A1.1** Unificar las menciones heredadas en `docs/entregables_eva3/generar_informe_eva3.py` (`25 fichas clínicas` y `258 medicamentos en catálogo: 228 SAG + 30 posológicos`).
+- [x] **A1.2** Revisar que `Tabla 4` (`RNF05`), `Tabla 7` (`PU-UX`) y `Tabla 9` (`T18`) queden listas para recibir los tiempos reales de `PU-UX` apenas se ejecute.
 - **Criterio de término:** Script `generar_informe_eva3.py` actualizado sin contradicciones numéricas internas.
 
 #### `ODD-CIERRE-02` · Verificación técnica de producción (`Render` + `Neon` + `Gemini`)
@@ -42,8 +42,8 @@ Este documento define la lista operativa de cierre para terminar **VetAssist** s
 - **Criterio de término:** Flujo de demo validado punta a punta sobre la URL productiva real.
 
 #### `ODD-CIERRE-03` · Creación de la Presentación (10 min Slides + 5 min Demo en Vivo)
-- [ ] **A3.1** Definir el formato de apoyo visual (presentación de 10–12 láminas limpias en PowerPoint/Canva/HTML, sin muros de texto) pensada para **10 minutos de exposición** seguidos de **5 minutos de demo en vivo al cierre**.
-- [ ] **A3.2** Incluir las láminas esenciales del guion (`0:00–10:00` slides | `10:00–15:00` demo en vivo):
+- [x] **A3.1** Definir el formato de apoyo visual (presentación HTML interactiva de 9 láminas en `3_entrega_eva3/presentacion_defensa_vetassist.html`, exportable a PDF con `Ctrl+P`) pensada para **10 minutos de exposición** seguidos de **5 minutos de demo en vivo al cierre**.
+- [x] **A3.2** Incluir las láminas esenciales del guion (`0:00–10:00` slides | `10:00–15:00` demo en vivo):
   1. **Portada + Deslinde clínico** (`0:00–0:45`): VetAssist, equipo y alcance exclusivo felino (*prototipo académico CDSS*).
   2. **Problema, grupo objetivo y encuesta `n=11`** (`0:45–2:00`): urgencia `< 2 min`, consulta `< 5 min`, brecha en español y normativa SAG.
   3. **Objetivos y mapa de solución `P01`–`P09`** (`2:00–3:15`): flujo clínico (`P03`–`P07`) vs. gobierno (`P08`–`P09`), 25 patologías, 30 dosis, 228 SAG.
@@ -53,7 +53,7 @@ Este documento define la lista operativa de cierre para terminar **VetAssist** s
   7. **Resultados QA (Esperado EVA 2 vs. Obtenido EVA 3)** (`7:30–8:45`): `pytest` 92 % cov, RAG 95 % (19/20 y 100 % negación), p95 `143.4 ms` / `3.5 s`, SAST/SCA 0 críticos y `PU-UX`.
   8. **Gestión Scrumban en Jira y Cierre** (`8:45–10:00`): 4 Sprints de 14 días, 36 incidencias, limitaciones declaradas y transición a **Demo en Vivo**.
   9. **Demo en Vivo al final (`10:00–15:00`, 5 min):** flujo rápido en producción (`P01 → P05-A → P06 → P07 → P08/P09`).
-- [ ] **A3.3** Asignar tiempos y quién habla en cada lámina (Sebastián vs. Francisco, sumando `<= 15:00 min`).
+- [x] **A3.3** Asignar tiempos y quién habla en cada lámina (Sebastián vs. Francisco, sumando `<= 15:00 min`).
 - **Criterio de término:** Archivo de presentación terminado y guion con tiempos asignados por expositor.
 
 #### `ODD-CIERRE-04` · Guía de Defensa Oral Individual (EVA 3)

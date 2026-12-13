@@ -23,7 +23,7 @@ from docx.enum.table import WD_ALIGN_VERTICAL, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
-from docx.shared import Cm, Inches, Pt, RGBColor
+from docx.shared import Cm, Emu, Inches, Pt, RGBColor
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -450,58 +450,65 @@ def add_side_by_side_figures(
 
 
 def build_cover(doc: Document) -> None:
-    p_top = doc.add_paragraph()
-    p_top.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_top.paragraph_format.space_before = Pt(12)
-    p_top.paragraph_format.space_after = Pt(4)
-    r_area = p_top.add_run("ÁREA TECNOLOGÍAS DE INFORMACIÓN Y CIBERSEGURIDAD · INACAP")
-    r_area.font.name = "Arial"
-    r_area.font.size = Pt(10.5)
-    r_area.font.bold = True
-    r_area.font.color.rgb = TEAL
+    # Encabezado institucional INACAP flotante detrás del texto (idéntico a EVA 2)
+    banner_eva2 = ROOT / "docs" / "entregables_eva3" / "caratula_eva2_banner.png"
+    if banner_eva2.exists():
+        p_banner = doc.add_paragraph()
+        p_banner.paragraph_format.space_before = Pt(0)
+        p_banner.paragraph_format.space_after = Pt(0)
+        run_b = p_banner.add_run()
+        inline_shape = run_b.add_picture(str(banner_eva2), width=Emu(5612400), height=Emu(3823200))
+        inline = inline_shape._inline
+        # Convertir <wp:inline> en <wp:anchor behindDoc="1"> con la posición exacta de EVA 2
+        drawing = inline.getparent()
+        anchor = parse_xml(
+            f'<wp:anchor {nsdecls("wp")} distT="0" distB="0" distL="114300" distR="114300" '
+            f'simplePos="0" relativeHeight="251658240" behindDoc="1" locked="1" layoutInCell="1" allowOverlap="1">'
+            f'<wp:simplePos x="0" y="0"/>'
+            f'<wp:positionH relativeFrom="column"><wp:posOffset>-1070610</wp:posOffset></wp:positionH>'
+            f'<wp:positionV relativeFrom="page"><wp:posOffset>558800</wp:posOffset></wp:positionV>'
+            f'<wp:extent cx="5612400" cy="3823200"/>'
+            f'<wp:effectExtent l="0" t="0" r="0" b="0"/>'
+            f'<wp:wrapNone/>'
+            f'<wp:docPr id="1" name="Banner_INACAP_EVA2"/>'
+            f'<wp:cNvGraphicFramePr/>'
+            f'</wp:anchor>'
+        )
+        anchor.append(inline.graphic)
+        drawing.replace(inline, anchor)
 
     p_title = doc.add_paragraph()
     p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_title.paragraph_format.space_before = Pt(8)
+    p_title.paragraph_format.space_before = Pt(18)
     p_title.paragraph_format.space_after = Pt(6)
-    rt = p_title.add_run(
-        "VetAssist: Plataforma Web de Apoyo a la Decisión Clínica Veterinaria Felina"
-    )
-    rt.font.name = "Arial"
-    rt.font.size = Pt(20)
+    rt = p_title.add_run("Proyecto VetAssist")
+    rt.font.name = "Open Sans ExtraBold"
+    rt.font.size = Pt(34)
     rt.font.bold = True
-    rt.font.color.rgb = NAVY
+    rt.font.color.rgb = RGBColor(0x66, 0x66, 0x66)
 
     p_sub = doc.add_paragraph()
     p_sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_sub.paragraph_format.space_after = Pt(14)
+    p_sub.paragraph_format.space_before = Pt(4)
+    p_sub.paragraph_format.space_after = Pt(235)
     rs = p_sub.add_run(
         "Informe Final de Implementación, Despliegue Productivo y Aseguramiento de la Calidad\n"
         "Evaluación Sumativa 3 — Unidad 3: Implementación de la Solución"
     )
     rs.font.name = "Arial"
-    rs.font.size = Pt(12)
+    rs.font.size = Pt(11)
     rs.font.italic = True
     rs.font.color.rgb = MUTED
 
-    # Imagen del producto en portada (requisito oficial guía U3)
-    cover_img = CAPTURAS_DIR / "09_p06_asistencia_desktop.png"
-    p_img = doc.add_paragraph()
-    p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_img.paragraph_format.space_before = Pt(4)
-    p_img.paragraph_format.space_after = Pt(14)
-    p_img.add_run().add_picture(str(cover_img), width=Cm(13.8))
-
-    # Cuadro de identificación
+    # Cuadro de identificación alineado con carátula EVA 2
     meta_rows = [
-        ("Nombre del Proyecto", "VetAssist (CDSS Veterinario Felino — Prototipo Académico)"),
-        ("Asignatura y Código", "Proyecto Integrado (TIHV43)"),
-        ("Sección y Equipo", "Sección C1 — Grupo 1"),
-        ("Integrantes", "Sebastián Ortega Auriol · Francisco Cárcamo"),
-        ("Docente", "Manuel Esteban Rojas Villarroel"),
+        ("Asignatura", "Proyecto Integrado (TIHV43)"),
+        ("Sección", "C1 — Grupo 1"),
+        ("Nombre del docente", "Manuel Esteban Rojas Villarroel"),
+        ("Integrantes del grupo", "Sebastián Ortega Auriol y Francisco Cárcamo"),
+        ("Fecha de entrega", "15 de diciembre de 2026 — Chile"),
         ("URL Productiva (HTTPS)", "https://vetassist-6mrx.onrender.com"),
         ("Repositorio GitHub", "https://github.com/rasoh2/vetAssist"),
-        ("Fecha y Lugar de Entrega", "15 de diciembre de 2026 — Chile"),
     ]
     tbl = doc.add_table(rows=len(meta_rows), cols=2)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -510,24 +517,24 @@ def build_cover(doc: Document) -> None:
     for idx, (k, v) in enumerate(meta_rows):
         row = tbl.rows[idx]
         c0, c1 = row.cells[0], row.cells[1]
-        c0.width = Cm(5.6)
-        c1.width = Cm(10.4)
+        c0.width = Cm(5.4)
+        c1.width = Cm(10.6)
         set_cell_bg(c0, ZEBRA_HEX)
         set_cell_bg(c1, "FFFFFF")
-        set_cell_margins(c0, top=65, bottom=65, left=100, right=90)
-        set_cell_margins(c1, top=65, bottom=65, left=100, right=90)
+        set_cell_margins(c0, top=45, bottom=45, left=90, right=80)
+        set_cell_margins(c1, top=45, bottom=45, left=90, right=80)
         p0 = c0.paragraphs[0]
         p0.paragraph_format.space_after = Pt(0)
         r0 = p0.add_run(k)
         r0.font.name = "Arial"
-        r0.font.size = Pt(10.5)
+        r0.font.size = Pt(10)
         r0.font.bold = True
         r0.font.color.rgb = NAVY
         p1 = c1.paragraphs[0]
         p1.paragraph_format.space_after = Pt(0)
         r1 = p1.add_run(v)
         r1.font.name = "Arial"
-        r1.font.size = Pt(10.5)
+        r1.font.size = Pt(10)
         r1.font.color.rgb = SLATE
 
     doc.add_page_break()
@@ -736,7 +743,7 @@ def build_report() -> None:
     # =========================================================================
     # II. OBJETIVOS DEL PROYECTO
     # =========================================================================
-    add_h1(doc, "II. OBJETIVOS DEL PROYECTO")
+    add_h1(doc, "II. OBJETIVOS DEL PROYECTO", page_break=True)
     add_h2(doc, "2.1. Objetivo General")
     add_p(
         doc,
@@ -799,7 +806,7 @@ def build_report() -> None:
     # =========================================================================
     # III. ENUNCIADO DEL DESAFÍO: EL ¿POR QUÉ?
     # =========================================================================
-    add_h1(doc, "III. ENUNCIADO DEL DESAFÍO: EL ¿POR QUÉ?")
+    add_h1(doc, "III. ENUNCIADO DEL DESAFÍO: EL ¿POR QUÉ?", page_break=True)
     add_h2(doc, "3.1. Antecedentes y Descripción de la Problemática")
     add_p(
         doc,
@@ -828,7 +835,7 @@ def build_report() -> None:
     # =========================================================================
     # IV. JUSTIFICACIÓN DEL PROYECTO (FUNDAMENTO)
     # =========================================================================
-    add_h1(doc, "IV. JUSTIFICACIÓN DEL PROYECTO (FUNDAMENTO)")
+    add_h1(doc, "IV. JUSTIFICACIÓN DEL PROYECTO (FUNDAMENTO)", page_break=True)
     add_h2(doc, "4.1. Análisis de Necesidades Identificadas")
     add_p(
         doc,
@@ -1121,7 +1128,7 @@ def build_report() -> None:
             ["PU-02 (Calculadora)", "Cálculo mg/mL (0.1–15.0 kg) y rechazo fuera de rango.", ">= 80 % cobertura; error 422 fuera de [0.1, 15.0] kg.", "94 % cobertura en calculadora_dosis.py; 30/30 fármacos felinos verificados OK (ej. 4.5 kg).", "Cumple (supera)"],
             ["PU-03 / PI-06 (SAG)", "Importación segura SEC-010 y UPSERT catálogo SAG.", "Rechazo de fórmulas/inyección; carga idempotente.", "87 % cobertura en sag_csv.py; 228 fármacos felinos reales importados de 1,180 filas SAG.", "Cumple"],
             ["Cobertura global", "Cobertura consolidada dominio y seguridad Python.", ">= 80 % en app/domain y app/core.", "92 % cobertura global (security 100 %, pii_filter 92 %); vitest frontend 1/1 OK.", "Cumple (supera)"],
-            ["PI-01 / PI-02 (RF12)", "Revisión cruzada (revisor<>redactor) y publicación ACID.", "Bloqueo auto-revisión; 1 ficha publicada por enfermedad.", "Verificado en PG16 real (test_pi01/pi02); 5 fichas reales activas en pgvector.", "Cumple"],
+            ["PI-01 / PI-02 (RF12)", "Revisión cruzada (revisor<>redactor) y publicación ACID.", "Bloqueo auto-revisión; 1 ficha publicada por enfermedad.", "Verificado en PG16 real (test_pi01/pi02); 25 fichas reales activas en pgvector.", "Cumple"],
             ["PI-03 / RAG-20Q", "Evaluación RAG (umbral >= 0.75 y negación controlada).", ">= 85 % acierto; 0 alucinaciones fuera de dominio.", "19/20 (95.0 %) acierto global y 5/5 (100 %) negación controlada (rag_eval_report.json).", "Cumple (supera)"],
             ["PI-04..PI-09 (Seguridad)", "Lockout 5x, RBAC Admin 403, anti-IDOR 404, filtro PII.", "100 % controles OWASP y Ley 21.719 activos.", "Todos aprobados en pytest + PG16 real + verificación en vivo en P08/P09.", "Cumple"],
             ["PR-01 (Latencia ranking)", "Tiempo respuesta p95 MotorReglas y tasa HTTP 500.", "p95 < 3,000 ms y 0 % errores HTTP 500.", "p95 = 143.4 ms (max 143.4 ms, 10 corridas) y 0 errores HTTP 500.", "Cumple (20x mejor)"],
@@ -1221,7 +1228,7 @@ def build_report() -> None:
     # =========================================================================
     # VII. RESULTADOS DEL PROYECTO / ENTREGABLES
     # =========================================================================
-    add_h1(doc, "VII. RESULTADOS DEL PROYECTO / ENTREGABLES")
+    add_h1(doc, "VII. RESULTADOS DEL PROYECTO / ENTREGABLES", page_break=True)
     add_h2(doc, "7.1. Descripción de Productos y Servicios Entregados")
     add_p(
         doc,
@@ -1235,7 +1242,7 @@ def build_report() -> None:
     add_bullet(
         doc,
         "Base de Datos Productiva en la Nube (Neon PostgreSQL 16): ",
-        "Esquema de 18 tablas con pgvector (1536d) y pgcrypto (AES-256), poblada de forma reproducible con 5 usuarios limpios, 5 fichas clínicas de Muñoz Rascón et al. (2015), 5 pacientes felinos con casos clínicos y 228 medicamentos felinos oficiales del SAG (230 totales en catálogo).",
+        "Esquema de 18 tablas con pgvector (1536d) y pgcrypto (AES-256), poblada de forma reproducible con 5 usuarios limpios, 25 fichas clínicas de Muñoz Rascón et al. (2015), 5 pacientes felinos con casos clínicos, 228 medicamentos felinos oficiales del SAG y 30 fármacos posológicos verificados (258 totales en catálogo).",
     )
     add_bullet(
         doc,

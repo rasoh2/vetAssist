@@ -107,7 +107,7 @@ export default function P06Asistencia() {
             {loading ? "Evaluando signos..." : "Recalcular diferenciales"}
           </button>
           {selectedId && (
-            <Link to={`/dosis-rag?caso=${selectedId}`} className="btn btn-outline">
+            <Link to={`/dosis-rag?caso=${selectedId}`} className="btn btn-advance">
               Dosificación y manual →
             </Link>
           )}

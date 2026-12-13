@@ -108,6 +108,16 @@ h2 {
   color: #ffffff;
 }
 
+.btn-advance {
+  background: #1d4ed8;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+}
+
+.btn-advance:hover:not(:disabled) {
+  background: #1e40af;
+}
+
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
