@@ -32,9 +32,17 @@ function renderSafeFormattedText(text) {
 function matchDrugRegForDisease(enfermedadNombre) {
   const n = String(enfermedadNombre || "").toLowerCase();
   if (n.includes("asma") || n.includes("bronquial")) return { reg: "SAG-VET-2015-003", sagSearch: "predniso" };
-  if (n.includes("cardiomiopat") || n.includes("pleural") || n.includes("edema")) {
-    return { reg: "SAG-VET-2015-004", sagSearch: "furosemida" };
+  if (n.includes("cardiomiopat")) return { reg: "SAG-VET-2015-025", sagSearch: "diltiazem" };
+  if (n.includes("pleural") || n.includes("edema")) return { reg: "SAG-VET-2015-004", sagSearch: "furosemida" };
+  if (n.includes("renal crónica") || n.includes("erc")) return { reg: "SAG-VET-2015-023", sagSearch: "benazepril" };
+  if (n.includes("infección del tracto urinario") || n.includes("cistitis") || n.includes("pielonefritis")) {
+    return { reg: "SAG-VET-2015-016", sagSearch: "enrofloxacino" };
   }
+  if (n.includes("pancreatitis")) return { reg: "SAG-VET-2015-011", sagSearch: "maropitant" };
+  if (n.includes("panleucopenia")) return { reg: "SAG-VET-2015-020", sagSearch: "ampicilina" };
+  if (n.includes("dermatofitosis") || n.includes("tiña")) return { reg: "SAG-VET-2015-022", sagSearch: "itraconazol" };
+  if (n.includes("insecticida")) return { reg: "SAG-VET-2015-027", sagSearch: "diazepam" };
+  if (n.includes("aspirina") || n.includes("aine")) return { reg: "SAG-VET-2015-014", sagSearch: "omeprazol" };
   if (n.includes("hepátic") || n.includes("hepatic") || n.includes("lipidosis")) {
     return { reg: "SAG-VET-2015-007", sagSearch: "ursodesoxi" };
   }
