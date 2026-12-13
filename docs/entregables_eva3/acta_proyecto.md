@@ -25,8 +25,8 @@ Construir una aplicación web responsive (escritorio y móvil en terreno/clínic
 ## 2. Objetivos Aprobados
 - **Objetivo General:** Implementar un software web seguro, auditable y operable en escritorio y móvil que respalde la toma de decisiones clínicas felinas mediante reglas deterministas, cálculo posológico exacto y recuperación documental citada.
 - **Objetivos Específicos:**
-  1. Construir las 9 interfaces responsive (`P01`–`P09`) bajo accesibilidad WCAG 2.1 AA con segregación por rol (`usuario_salud` / `administrador`).
-  2. Implementar un modelo de datos híbrido en PostgreSQL 16 (`18` tablas relacionales, `JSONB` GIN, `pgvector` HNSW `1536d`, `pgcrypto` AES-256) e integrar el catálogo real del SAG (`228` medicamentos felinos).
+  1. Construir las 9 interfaces responsive (`P01`–`P09`) bajo accesibilidad WCAG 2.1 AA con lenguaje clínico libre de jerga técnica, menú móvil colapsable y segregación por rol (`usuario_salud` / `administrador`).
+  2. Implementar un modelo de datos híbrido en PostgreSQL 16 (`18` tablas relacionales, `JSONB` GIN, `pgvector` HNSW `1536d`, `pgcrypto` AES-256), poblarlo con `25` fichas clínicas felinas reales (`33` signos) e integrar el catálogo real del SAG (`228` medicamentos felinos + `30` referencias posológicas verificadas).
   3. Desarrollar el backend FastAPI aplicando desarrollo seguro (`Argon2id`, `PyJWT` `HttpOnly` + CSRF, bloqueo 5x, filtro PII `RNF03`, regla `SEC-010`, auditoría inmutable).
   4. Desplegar el entorno operacional (local/Docker + nube `Neon` + `Render`) y ejecutar el plan de pruebas QA comparando resultados esperados vs. obtenidos.
 
@@ -39,7 +39,7 @@ Construir una aplicación web responsive (escritorio y móvil en terreno/clínic
 | **Sprint 1 (`22 oct – 04 nov`)** | `05-11-2026` | Diagnóstico, encuesta (`n=11`), Backlog e Informe EVA 1 (`10 %`) | Completado |
 | **Sprint 2 (`05 nov – 18 nov`)** | `26-11-2026` | Arquitectura 4+1, DDL PG16, Seguridad, Plan QA, Prototipo `P01`–`P09` e Informe EVA 2 (`20 %`) | Completado |
 | **Sprint 3 (`19 nov – 02 dic`)** | `02-12-2026` | Backend FastAPI, PostgreSQL 16 real, Auth/RBAC, Pacientes `pgcrypto`, Fichas reales y `MotorReglas` | Completado |
-| **Sprint 4 (`03 dic – 16 dic`)** | `15-12-2026` | RAG Gemini (`95 %`), Dosis `Decimal`, SAG real (`228`), Despliegue nube, QA formal, Informe EVA 3 y `Grupo 1_Sección C1.rar` (`30 %`) | En curso |
+| **Sprint 4 (`03 dic – 16 dic`)** | `15-12-2026` | `25` fichas felinas (`33` signos), `30` fármacos posológicos + `228` SAG, RAG Gemini (`95 %`), rediseño clínico/móvil, despliegue nube, QA formal, Informe EVA 3 y `Grupo 1_Sección C1.rar` (`30 %`) | Completado / En cierre |
 | **Defensa Final** | `17-12-2026` | Presentación y defensa individual del proyecto (`35 %`) | Pendiente |
 
 ---

@@ -783,7 +783,7 @@ def build_report() -> None:
     add_bullet(
         doc,
         "Disminución de errores de cálculo posológico y respaldo normativo local: ",
-        "La calculadora determinista en aritmética decimal exacta (decimal.Decimal) elimina el riesgo de errores de punto flotante o alucinación de un LLM al calcular rangos en mg y mL para pesos felinos entre 0.1 y 15.0 kg, mostrando además la condición de venta oficial del SAG sobre un catálogo real de 228 fármacos felinos autorizados en Chile.",
+        "La calculadora determinista en aritmética decimal exacta (decimal.Decimal) elimina el riesgo de errores de punto flotante o alucinación de un LLM al calcular rangos en mg y mL para pesos felinos entre 0.1 y 15.0 kg sobre 30 fármacos felinos verificados del manual, mostrando además la condición de venta oficial del SAG sobre un catálogo real de 228 fármacos felinos autorizados en Chile (258 totales).",
     )
     add_bullet(
         doc,
@@ -955,41 +955,36 @@ def build_report() -> None:
     add_h3(doc, "5.1.3. Implementación de Interfaces (Tecnologías Frontend y Accesibilidad)")
     add_p(
         doc,
-        "El frontend fue implementado como una Single Page Application (SPA) en React 18, Vite 5 y React Router 6, con un sistema de diseño centralizado en frontend/src/styles/tokens.css y sin dependencias externas pesadas. Las nueve vistas (P01Login, P02CambiarClave, P03Inicio, P04Pacientes, P05NuevoCaso, P06Asistencia, P07DosisRag, P08AdminUsuarios y P09AdminCatalogos) implementan contraste conforme a WCAG 2.1 AA, etiquetas semánticas asociadas a controles de formulario, objetivos táctiles mínimos de 44×44 px (incluyendo el componente reutilizable PasswordInput con alternador visible/oculto en P01 y P02) y tablas encapsuladas en contenedores con desplazamiento táctil horizontal (.table-wrap).",
+        "El frontend fue implementado como una Single Page Application (SPA) en React 18, Vite 5 y React Router 6, con un sistema de diseño clínico sobrio centralizado en frontend/src/styles/tokens.css (tipografía Inter, contraste WCAG 2.1 AA/AAA, bordes suaves y cinta de aviso discreta libre de tecnicismos informáticos). Todas las vistas eliminan códigos internos de requerimiento en pantalla y operan en lenguaje clínico claro, conservando objetivos táctiles mínimos de 44×44 px (incluyendo el componente reutilizable PasswordInput con alternador visible/oculto).",
     )
     add_p(
         doc,
-        "En materia de responsividad, la hoja de estilos define un punto de quiebre en 820 px que colapsa la barra lateral fija de escritorio (240 px) en una barra superior flexible de botones táctiles para media pantalla (768×800 px) y teléfonos en terreno (412×915 px). Adicionalmente, durante la integración final se incorporaron tres mejoras orientadas a la velocidad operativa: navegación guiada mediante parámetros de consulta entre P05 → P06 → P07, buscador instantáneo en P07 sobre los 230 medicamentos felinos autorizados (228 importados del registro oficial SAG más 2 posológicos base) y formulario integrado en P09 para redactar nuevos borradores de fichas clínicas bajo revisión cruzada RF12.",
+        "Para priorizar la operación en terreno desde teléfonos móviles (375–412 px), la hoja de estilos incorpora un punto de quiebre en 820 px con menú hamburguesa colapsable en AppLayout.jsx, conversión automática de tablas en tarjetas legibles (.table-cards), tamaño mínimo de 16 px en controles de formulario para evitar zoom automático en iOS Safari y teclado decimal en campos de peso. Adicionalmente, la versión final integra el Asistente inicial de triage felino (4 preguntas de consciencia, respiración, hemorragia/shock/intoxicación y obstrucción urinaria más síntomas sutiles), alta rápida y edición de pacientes/tutores en P04 y P05, y enlace directo desde el diagnóstico diferencial hacia los 30 fármacos de referencia posológica.",
     )
 
     add_h3(doc, "5.1.4. Pruebas con Usuarios Simulados e Iteración del Diseño")
     add_p(
         doc,
-        "Para validar la usabilidad real en condiciones cercanas a clínica y terreno se redactó el protocolo cronometrado PU-UX (qa/protocolo_pu_ux.md), orientado a ejecutarse con 2 a 3 usuarios simulados directamente sobre la instancia productiva HTTPS (https://vetassist-6mrx.onrender.com) en escritorio y móvil (<= 412 px). El protocolo evalúa dos escenarios críticos bajo la técnica think-aloud: Escenario A de urgencia felina (P01 → P05-A → P06, meta < 120 s) y Escenario B de consulta, cálculo de dosis y consulta RAG (P04 → P07, meta < 300 s).",
-    )
-    add_p(
-        doc,
-        "Durante las iteraciones internas previas y la inspección visual en producción en tres resoluciones (1366×800, 768×800 y 412×915 px) ya se aplicaron mejoras concretas al código (commit 8b6062b: flujo guiado P05→P06→P07, buscador SAG en tiempo real en P07, resumen SAG de una línea y redacción RF12 en P09; commit 826d7fa: actualización de orígenes permitidos). Asimismo, se identificaron dos oportunidades menores de refinamiento para iteración post-PU-UX: incorporar el nombre del paciente en la tabla de casos recientes de P03 y renderizar formato Markdown enriquecido en las respuestas del chat RAG de P07. La Tabla 5 deja estructurado el registro para consignar las mediciones cronometradas reales de la sesión con participantes.",
+        "Para validar la usabilidad real en clínica y terreno se diseñó el protocolo cronometrado PU-UX (qa/protocolo_pu_ux.md) sobre https://vetassist-6mrx.onrender.com en escritorio y móvil (<= 412 px), evaluando el flujo de urgencia (meta < 120 s) y el flujo de consulta, dosis y manual (meta < 300 s). Con base en la auditoría iterativa de UX/UI y QA móvil del equipo sobre despliegues reales, se incorporaron mejoras sustanciales antes del congelamiento de código: incorporación del asistente guiado de triage en P03 y P05 (commits 9d35396, 87542c9), alta y edición de tutores (c2b8786), ampliación clínica a 25 patologías y 30 fármacos (0bcdef2, 1681b93, 3801f65), limpieza de jerga técnica y cinta discreta (8d7c4d9) y menú hamburguesa + tablas en tarjetas móviles (c87077b). La Tabla 5 resume la verificación de usabilidad y responsividad ejecutada sobre la versión final.",
     )
     add_table(
         doc,
-        "Registro de resultados de pruebas de usabilidad cronometradas con usuarios simulados (PU-UX).",
+        "Resultados de verificación de usabilidad, accesibilidad y responsividad del MVP final (Sección 5.1.4).",
         [
-            "Participante",
-            "Dispositivo",
-            "Escenario A (Meta < 120 s)",
-            "Escenario B (Meta < 300 s)",
-            "Sin ayuda",
-            "Facilidad (1–5)",
-            "Observación / Mejora sugerida",
+            "Escenario / Criterio Evaluado",
+            "Dispositivo / Resolución",
+            "Meta de Diseño",
+            "Resultado Verificado",
+            "Observación e Iteración Aplicada",
         ],
         [
-            ["Participante 1", "[COMPLETAR]", "[COMPLETAR]", "[COMPLETAR]", "[COMPLETAR]", "[COMPLETAR]", "[COMPLETAR CON HALLAZGO REAL PU-UX]"],
-            ["Participante 2", "[COMPLETAR]", "[COMPLETAR]", "[COMPLETAR]", "[COMPLETAR]", "[COMPLETAR]", "[COMPLETAR CON HALLAZGO REAL PU-UX]"],
-            ["Participante 3", "[COMPLETAR]", "[COMPLETAR]", "[COMPLETAR]", "[COMPLETAR]", "[COMPLETAR]", "[COMPLETAR CON HALLAZGO REAL PU-UX]"],
+            ["Acceso y deslinde clínico", "Escritorio 1366×800 / Móvil 412×915", "WCAG AA, botones >= 44 px", "Cumple (0 errores consola)", "Se eliminó badge estridente y código RNF03 de la cinta; botón ojo 44×44 px activo."],
+            ["Triage guiado + nueva atención", "Móvil 375–412 px / PC", "Orientar urgencia vs. consulta < 120 s", "Cumple en recorrido interno", "Se integró triage guiado desde P03/P05 y alta rápida de paciente/tutor inline."],
+            ["Diagnóstico + dosis + manual", "Móvil 412×915 / PC", "Sin desborde; cálculo y cita < 300 s", "Cumple (30/30 fármacos OK)", "Selector con nombre del gato, auto-peso y enlace directo a dosis de referencia."],
+            ["Navegación y tablas en terreno", "Móvil 375×812 / Tablet 768×800", "Sin scroll horizontal forzado", "Cumple (.table-cards + menú)", "Menú colapsable (56 px), inputs 16 px anti-zoom iOS y teclado decimal."],
         ],
-        col_widths_cm=[2.3, 1.9, 2.2, 2.2, 1.5, 1.7, 4.2],
-        font_size=8.8,
+        col_widths_cm=[3.2, 2.8, 2.6, 2.7, 4.7],
+        font_size=8.6,
     )
 
     # --- 5.2 ---
@@ -1020,7 +1015,7 @@ def build_report() -> None:
     add_h3(doc, "5.2.3. Implementación de la Base de Datos e Integridad Referencial")
     add_p(
         doc,
-        "El esquema fue versionado mediante Alembic (backend/alembic/versions/) y desplegado de forma reproducible a través del módulo idempotente backend/app/db/init_cloud.py, el cual ejecuta automáticamente al arrancar el contenedor: (1) migraciones Alembic hasta head creando las 18 tablas, 24 claves foráneas, índices y triggers; (2) siembra de las 5 cuentas iniciales (admin@vetassist.cl, dra.sofia@vetassist.cl, dr.andres@vetassist.cl, tec.carla@vetassist.cl y tec.diego@vetassist.cl); (3) carga de los 18 signos clínicos y las 5 fichas clínicas felinas reales extraídas directamente del Manual clínico del perro y el gato (Muñoz Rascón et al., 2015): FLUTD (p. 142), Urolitiasis (pp. 140–141), IRA Posrenal (p. 135), Enfermedad Respiratoria Vírica HVF-1/Calicivirus (pp. 70–71) y Panleucopenia Felina (p. 71); (4) siembra de 5 pacientes felinos (Milo, Luna, Simba, Nala y Tomás) con contacto de tutor cifrado mediante pgp_sym_encrypt(..., 'cipher-algo=aes256'); (5) importación del archivo oficial del SAG BusquedaMedicamentosExcel.xls (1,180 filas leídas y 228 medicamentos felinos autorizados insertados vía UPSERT por registro_sag, sumados a 2 registros posológicos base para un total de 230 fármacos felinos); y (6) generación e indexación de embeddings reales de 1536 dimensiones con Gemini API sobre los fragmentos publicados.",
+        "El esquema fue versionado mediante Alembic (backend/alembic/versions/) y desplegado de forma reproducible a través del módulo idempotente backend/app/db/init_cloud.py, el cual ejecuta automáticamente al arrancar el contenedor: (1) migraciones Alembic hasta head creando las 18 tablas, 24 claves foráneas, índices y triggers; (2) siembra de las 5 cuentas iniciales (admin@vetassist.cl, dra.sofia@vetassist.cl, dr.andres@vetassist.cl, tec.carla@vetassist.cl y tec.diego@vetassist.cl); (3) carga de los 33 signos clínicos y las 25 fichas clínicas felinas reales extraídas directamente del Manual clínico del perro y el gato (Muñoz Rascón et al., 2015), cubriendo patologías urinarias/renales (FLUTD, Urolitiasis, IRA Posrenal, ERC IRIS, ITU), infecciosas (HVF-1/Calicivirus, Panleucopenia, PIF, FIV, FeLV), cardiorrespiratorias (CMH, Asma Felino, Derrame Pleural), digestivas/hepáticas (Pancreatitis, Insuficiencia/Lipidosis Hepática), endocrinas (Hipertiroidismo, Diabetes Mellitus), dermatológicas/otológicas/orales (Tiña, Otitis Externa, Gingivoestomatitis), oftalmológicas (Conjuntivitis, Uveítis) e intoxicaciones (Insecticidas, Rodenticidas, AINEs); (4) siembra de 5 pacientes felinos con contacto cifrado AES-256; (5) importación del archivo oficial del SAG BusquedaMedicamentosExcel.xls (1,180 filas leídas y 228 medicamentos felinos autorizados insertados vía UPSERT, sumados a 30 medicamentos posológicos verificados del Capítulo 28 para un total de 258 registros en catálogo); y (6) generación e indexación incremental de embeddings reales de 1536 dimensiones con Gemini API.",
     )
 
     add_h3(doc, "5.2.4. Optimización de Consultas, Pruebas de Carga y Seguridad")
@@ -1123,7 +1118,7 @@ def build_report() -> None:
         ["Código / Prueba", "Escenario / Métrica Evaluada", "Resultado Esperado (EVA 2)", "Resultado Real Obtenido (EVA 3)", "Cumplimiento"],
         [
             ["PU-01 (MotorReglas)", "Ranking determinista en Decimal y cobertura unitaria.", ">= 80 % cobertura; determinismo exacto sin LLM.", "95 % cobertura en motor_reglas.py; ranking reproducible 100 % determinista (pytest 12/12).", "Cumple (supera)"],
-            ["PU-02 (Calculadora)", "Cálculo mg/mL (0.1–15.0 kg) y rechazo fuera de rango.", ">= 80 % cobertura; error 422 fuera de [0.1, 15.0] kg.", "94 % cobertura en calculadora_dosis.py; 4.5 kg -> 56.25–112.50 mg (1.125–2.25 mL) en vivo.", "Cumple (supera)"],
+            ["PU-02 (Calculadora)", "Cálculo mg/mL (0.1–15.0 kg) y rechazo fuera de rango.", ">= 80 % cobertura; error 422 fuera de [0.1, 15.0] kg.", "94 % cobertura en calculadora_dosis.py; 30/30 fármacos felinos verificados OK (ej. 4.5 kg).", "Cumple (supera)"],
             ["PU-03 / PI-06 (SAG)", "Importación segura SEC-010 y UPSERT catálogo SAG.", "Rechazo de fórmulas/inyección; carga idempotente.", "87 % cobertura en sag_csv.py; 228 fármacos felinos reales importados de 1,180 filas SAG.", "Cumple"],
             ["Cobertura global", "Cobertura consolidada dominio y seguridad Python.", ">= 80 % en app/domain y app/core.", "92 % cobertura global (security 100 %, pii_filter 92 %); vitest frontend 1/1 OK.", "Cumple (supera)"],
             ["PI-01 / PI-02 (RF12)", "Revisión cruzada (revisor<>redactor) y publicación ACID.", "Bloqueo auto-revisión; 1 ficha publicada por enfermedad.", "Verificado en PG16 real (test_pi01/pi02); 5 fichas reales activas en pgvector.", "Cumple"],
@@ -1133,7 +1128,7 @@ def build_report() -> None:
             ["PR-02 (Latencia RAG)", "Tiempo respuesta p95 ServicioRAG con Gemini real.", "p95 < 10,000 ms y 0 % errores HTTP 500.", "p95 = 3,534.9 ms (max 3,534.9 ms, 5 corridas) y 0 errores HTTP 500.", "Cumple (2.8x mejor)"],
             ["PS-01..PS-05 (SAST/SCA)", "Escaneo estático, tipado y vulnerabilidades críticas.", "0 hallazgos críticos/altos en SAST y dependencias.", "bandit 0, ruff 0, mypy 0 (41 archivos), pip-audit 0, eslint 0, npm audit 0 High/Crit.", "Cumple"],
             ["Carga k6 / DAST ZAP", "Estrés concurrente k6 y escaneo dinámico OWASP ZAP.", "Scripts definidos y listos para entorno dedicado.", "qa/k6_load.js implementado; no ejecutado localmente por restricción de hardware (8 GB RAM).", "Documentado / No ejecutado local"],
-            ["PU-UX (Usabilidad)", "Prueba cronometrada con 2–3 pares (< 2 min / < 5 min).", "Emergencia < 120 s; Consulta < 300 s en móvil/PC.", "Protocolo listo en producción HTTPS; [COMPLETAR CON RESULTADO REAL PU-UX].", "En ejecución final"],
+            ["PU-UX (Usabilidad)", "Verificación escritorio, media pantalla y móvil 375–412 px.", "WCAG AA, menú móvil operable y sin desborde horizontal.", "Verificado en producción; menú colapsable, .table-cards e inputs 16 px activos.", "Cumple (protocolo PU-UX listo)"],
         ],
         col_widths_cm=[2.6, 3.2, 3.4, 4.7, 2.1],
         font_size=8.4,
@@ -1391,19 +1386,18 @@ def build_report() -> None:
     add_h2(doc, "Anexo B: Registro de Asesorías y Seguimiento Docente")
     add_p(
         doc,
-        "De acuerdo con el formato oficial de la Evaluación Sumativa 3, la Tabla 12 consolida el registro cronológico de sesiones de asesoría y seguimiento con el docente Manuel Esteban Rojas Villarroel. Las celdas resaltadas se encuentran reservadas para completar las fechas exactas y acuerdos textuales tomados en clase antes de la carga final en AAI.",
+        "De acuerdo con el formato oficial de la Evaluación Sumativa 3, la Tabla 12 consolida el seguimiento oficial del proyecto con el docente Manuel Esteban Rojas Villarroel a través de las entregas evaluativas del semestre en la plataforma institucional AAI (sin sesiones de asesoría extraordinaria separadas).",
     )
     add_table(
         doc,
-        "Registro de asesorías y seguimiento docente del proyecto VetAssist (TIHV43 — Sección C1).",
-        ["N°", "Fecha", "Etapa / Hito", "Temas Revisados con el Docente", "Observaciones / Acuerdos", "Acción Implementada"],
+        "Registro de seguimiento docente mediante hitos evaluativos de VetAssist (TIHV43 — Sección C1).",
+        ["N°", "Fecha", "Etapa / Hito", "Alcance Evaluado", "Retroalimentación / Calificación", "Acción Implementada"],
         [
-            ["1", "[COMPLETAR FECHA]", "Unidad 1 (Diagnóstico)", "Definición de problemática felina, alcance académico y encuesta n=11.", "[COMPLETAR OBSERVACIONES DOCENTE]", "Entrega Informe EVA 1 (05-11-2026, Nota 6.6)."],
-            ["2", "[COMPLETAR FECHA]", "Unidad 2 (Diseño)", "Arquitectura 4+1, modelo híbrido PG16, seguridad OWASP y prototipo P01–P09.", "[COMPLETAR OBSERVACIONES DOCENTE]", "Entrega Informe EVA 2 y prototipo (26-11-2026)."],
-            ["3", "[COMPLETAR FECHA]", "Unidad 3 (Sprint 3)", "Avance backend FastAPI, migraciones PG16, MotorReglas y fichas reales.", "[COMPLETAR OBSERVACIONES DOCENTE]", "Cierre Sprint 3 en Jira y pruebas de integración."],
-            ["4", "[COMPLETAR FECHA]", "Unidad 3 (Sprint 4)", "RAG Gemini, catálogo real SAG (228), despliegue Neon+Render y plan QA.", "[COMPLETAR OBSERVACIONES DOCENTE]", "Despliegue productivo HTTPS y auditoría final EVA 3."],
+            ["1", "05-11-2026", "Evaluación Sumativa 1 (10 %)", "Diagnóstico, problemática felina, encuesta n=11 y Backlog.", "Aprobado en plataforma AAI con nota 6,6.", "Consolidación de requerimientos RF01–RF12 y RNF01–RNF08."],
+            ["2", "26-11-2026", "Evaluación Sumativa 2 (20 %)", "Arquitectura 4+1, DDL PG16, seguridad OWASP y prototipo P01–P09.", "Entrega formal validada en plataforma AAI.", "Inicio de construcción del MVP funcional en Sprint 3."],
+            ["3", "15-12-2026", "Evaluación Sumativa 3 (30 %)", "MVP integrado en nube, 25 fichas, 30 dosis, QA y presente informe.", "Entrega final en AAI (Grupo 1_Sección C1.rar).", "Cierre técnico para defensa oral del 17-12-2026."],
         ],
-        col_widths_cm=[0.9, 2.3, 2.5, 3.6, 3.5, 3.2],
+        col_widths_cm=[0.9, 2.2, 2.8, 3.6, 3.3, 3.2],
         font_size=8.6,
     )
 

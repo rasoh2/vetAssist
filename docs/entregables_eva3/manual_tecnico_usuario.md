@@ -69,13 +69,13 @@
 - **`P02 · Cambio Obligatorio de Clave`:** Si el administrador te entregó una clave temporal (vigencia 24 h), el sistema exige cambiarla por una contraseña propia de al menos 12 caracteres (mayúscula, minúscula, número y símbolo) antes de operar.
 
 ### Flujo Clínico — Médico / Técnico Veterinario (`P03`–`P07`)
-- **`P03 · Inicio / Bandeja Clínica`:** Visualiza los casos recientes, accesos rápidos a `P04`/`P05` y la bandeja de **Revisión Cruzada (`RF12`)** para validar fichas clínicas redactadas por otro usuario.
-- **`P04 · Pacientes Felinos`:** Registra gatos (nombre, sexo, esterilización) y datos mínimos del tutor (el contacto se cifra automáticamente con AES-256 en base de datos y nunca se envía a la IA).
-- **`P05 · Nuevo Caso (`P05-A` Emergencia / `P05-B` Consulta)`:** Ingresa peso (`0.1–15.0 kg`) y anamnesis. Opcionalmente presiona **"Extraer signos asistido (RF04)"** (el texto se sanea de RUT/teléfonos/correos antes de consultar IA) y **confirma manualmente los chips** de signos antes de guardar.
-- **`P06 · Asistencia Diagnóstica`:** Selecciona un caso y presiona **"Calcular ranking determinista"** para ver diferenciales ordenados por puntaje con citas de *Muñoz Rascón et al. (2015)* y rótulo `"Sugerencia Clínica"`.
-- **`P07 · Calculadora de Dosis y Chat RAG`:**
-  - *Calculadora:* elige el medicamento/vía e ingresa el peso (`0.1–15.0 kg`) para obtener el rango exacto en **`mg` y `mL`** (aritmética `Decimal`, sin IA) junto a su condición de venta SAG, además de un buscador en tiempo real sobre los 228 medicamentos felinos oficiales importados del SAG.
-  - *Chat RAG:* consulta dudas clínicas; el asistente solo responde con fragmentos verificados (`similitud >= 0.75`) citando página y ficha, o informa falta de respaldo sin inventar contenido.
+- **`P03 · Inicio clínico`:** Incluye el **Asistente inicial de triage felino** (4 preguntas paso a paso de consciencia, respiración, hemorragias/intoxicación y obstrucción urinaria, más relato/signos sutiles) que orienta automáticamente entre urgencia o consulta estable, junto a la lista de casos recientes y la bandeja de revisión clínica cruzada.
+- **`P04 · Pacientes y tutores`:** Registra y edita gatos (nombre, sexo, esterilización) y datos del tutor con buscador en tiempo real (el contacto se cifra automáticamente con AES-256 en base de datos y nunca se envía a la IA).
+- **`P05 · Nueva atención`:** Inicia con el triage guiado si no se ejecutó antes, permite agregar un paciente/tutor nuevo en línea (incluso en modo urgencia rápida), ingresar peso (`0.1–15.0 kg`) y anamnesis, solicitar sugerencias de signos desde el texto (`RF04`) y confirmar chips antes de pasar al diagnóstico diferencial.
+- **`P06 · Diagnóstico diferencial`:** Muestra los signos confirmados del paciente y calcula diferenciales ordenados por puntaje sobre las **25 patologías felinas** del catálogo, con citas de *Muñoz Rascón et al. (2015)* y acceso directo a ver dosis de referencia.
+- **`P07 · Dosificación y consulta bibliográfica`:**
+  - *Calculadora:* elige entre **30 fármacos felinos** con posología verificada del manual e ingresa el peso (`0.1–15.0 kg`) para obtener el rango exacto en **`mg` y `mL`** (aritmética `Decimal`, sin IA) junto a su condición de venta SAG, además de un buscador en tiempo real sobre los **258 medicamentos felinos** totales (`228` importados del SAG + `30` posológicos).
+  - *Consulta al manual clínico:* responde dudas clínicas citando página y ficha verificada, o informa falta de respaldo sin inventar contenido.
 
 ### Flujo Administrativo — Administrador (`P08`–`P09`)
 *(Por privacidad Ley N° 21.719, el administrador no puede ver pacientes ni casos clínicos).*
