@@ -63,8 +63,8 @@ export default function P06Asistencia() {
 
   return (
     <div>
-      <h1 style={{ fontSize: 22, marginBottom: 14 }}>
-        P06 · Asistencia Diagnóstica (MotorReglas Determinista)
+      <h1 style={{ marginBottom: 14 }}>
+        Diagnóstico diferencial
       </h1>
 
       {error && (
@@ -104,11 +104,11 @@ export default function P06Asistencia() {
             disabled={!selectedId || loading}
             onClick={() => calcularParaCaso(selectedId)}
           >
-            {loading ? "Calculando..." : "Recalcular ranking determinista"}
+            {loading ? "Evaluando signos..." : "Recalcular diferenciales"}
           </button>
           {selectedId && (
             <Link to={`/dosis-rag?caso=${selectedId}`} className="btn btn-outline">
-              Ir a Dosis y RAG (P07) →
+              Dosificación y manual →
             </Link>
           )}
         </div>
@@ -131,8 +131,8 @@ export default function P06Asistencia() {
         <section className="card">
           <p style={{ color: "var(--ink-secondary)" }}>
             {loading
-              ? "Calculando ranking determinista..."
-              : "Selecciona un caso con signos confirmados para ver el ranking determinista con citas del manual clínico."}
+              ? "Evaluando signos clínicos del paciente..."
+              : "Selecciona un caso con signos confirmados para ver las orientaciones diferenciales respaldadas en el manual clínico."}
           </p>
         </section>
       ) : (
@@ -150,17 +150,16 @@ export default function P06Asistencia() {
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                  <span className="badge badge-warning">{s.rotulo}</span>
                   <strong style={{ fontSize: 16 }}>
-                    #{s.posicion} · {s.enfermedad_nombre}
+                    {s.posicion}. {s.enfermedad_nombre}
                   </strong>
-                  {s.es_emergencia && <span className="badge badge-danger">Emergencia</span>}
+                  {s.es_emergencia && <span className="badge badge-danger">Atención prioritaria</span>}
                 </div>
-                <strong style={{ fontSize: 18, color: "var(--brand)" }}>
+                <strong style={{ fontSize: 17, color: "var(--brand)" }}>
                   {Number(s.puntaje).toFixed(1)} %
                 </strong>
               </div>
-              <p style={{ marginBottom: 8 }}>{s.explicacion}</p>
+              <p style={{ marginBottom: 10 }}>{s.explicacion}</p>
               <div
                 style={{
                   display: "flex",
@@ -171,7 +170,7 @@ export default function P06Asistencia() {
                 }}
               >
                 <div style={{ fontSize: 13, color: "var(--ink-secondary)" }}>
-                  Fuente:{" "}
+                  {s.rotulo} · Fuente:{" "}
                   {s.citas
                     .map((c) => `${c.fuente} (${c.autor}, p. ${c.pagina})`)
                     .join(" · ")}
@@ -180,7 +179,7 @@ export default function P06Asistencia() {
                   to={`/dosis-rag?caso=${selectedId}&enfermedad=${encodeURIComponent(s.enfermedad_nombre)}&autocalc=1`}
                   className="btn btn-brand"
                 >
-                  Elegir y calcular medicamento →
+                  Ver dosis de referencia →
                 </Link>
               </div>
             </article>

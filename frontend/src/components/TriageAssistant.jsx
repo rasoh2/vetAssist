@@ -18,7 +18,7 @@ const STEPS = [
         label: "No — inconsciente, postrado o con letargo severo",
         redFlag: true,
         signos: ["LETARGICO"],
-        nota: "Alteración de consciencia/postración: priorizar estabilización ABC y descartar shock.",
+        nota: "Alteración de consciencia o postración: priorizar estabilización inmediata y descartar shock.",
       },
     ],
   },
@@ -233,11 +233,8 @@ export default function TriageAssistant({ onComplete = null, onSkip = null }) {
         }}
       >
         <div>
-          <span className="badge badge-ok" style={{ marginRight: 8 }}>
-            Asistente Guiado · Sugerencia Clínica
-          </span>
-          <h2 style={{ fontSize: 18, display: "inline" }}>
-            Evaluación Inicial de Triage Felino (ABC)
+          <h2 style={{ fontSize: 17 }}>
+            Evaluación inicial de triage felino
           </h2>
         </div>
         {(stepIdx > 0 || finished) && (
@@ -314,13 +311,13 @@ export default function TriageAssistant({ onComplete = null, onSkip = null }) {
       {showingMotivo && (
         <div>
           <div className="alert alert-ok" style={{ marginBottom: 12 }}>
-            <strong>Todo en verde en triage ABC:</strong> no se detectan signos de riesgo vital inmediato.
+            <strong>Sin signos de riesgo vital inmediato:</strong> el paciente no presenta compromiso agudo evidente.
           </div>
-          <p style={{ fontSize: 17, fontWeight: 700, marginBottom: 4 }}>
-            Ahora cuéntame, ¿qué le notas al gato?
+          <p style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>
+            Motivo de consulta y signos observados
           </p>
           <p style={{ fontSize: 13, color: "var(--ink-secondary)", marginBottom: 12 }}>
-            Puedes describir los síntomas sutiles con tus palabras (luego podrás extraer signos con IA RF04) y/o marcar uno o varios síntomas rápidos abajo:
+            Describe brevemente el cuadro clínico o selecciona los signos observados para prellenar la atención:
           </p>
 
           <div className="field">
@@ -355,10 +352,10 @@ export default function TriageAssistant({ onComplete = null, onSkip = null }) {
 
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
             <button type="button" className="btn btn-brand" onClick={() => goToCaso("consulta")}>
-              Continuar a Consulta Guiada (P05-B) →
+              Continuar a consulta guiada →
             </button>
             <button type="button" className="btn btn-outline" onClick={() => goToCaso("emergencia")}>
-              Marcar como Emergencia (criterio veterinario)
+              Clasificar como urgencia (criterio veterinario)
             </button>
           </div>
         </div>
@@ -367,10 +364,10 @@ export default function TriageAssistant({ onComplete = null, onSkip = null }) {
       {finished && (
         <div>
           <div className={`alert ${isEmergency ? "alert-danger" : "alert-ok"}`} role="status">
-            <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 6 }}>
+            <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 6 }}>
               {isEmergency
-                ? "ORIENTACIÓN: EMERGENCIA FELINA DETECTADA (Flujo P05-A recomendado)"
-                : "ORIENTACIÓN: CONSULTA CLÍNICA ESTABLE (Flujo P05-B recomendado)"}
+                ? "Orientación de triage: atención prioritaria de urgencia"
+                : "Orientación de triage: consulta clínica estable"}
             </div>
             <ul style={{ marginLeft: 18, fontSize: 14, fontWeight: 500 }}>
               {redFlags.map((rf) => (
@@ -387,14 +384,14 @@ export default function TriageAssistant({ onComplete = null, onSkip = null }) {
               className={`btn ${isEmergency ? "btn-danger" : "btn-brand"}`}
               onClick={() => goToCaso()}
             >
-              Iniciar Caso de Emergencia (P05-A) con signos precargados →
+              Continuar a atención de urgencia →
             </button>
             <button
               type="button"
               className="btn btn-outline"
               onClick={() => goToCaso("consulta")}
             >
-              Cambiar a Consulta (criterio veterinario)
+              Cambiar a consulta (criterio veterinario)
             </button>
           </div>
         </div>

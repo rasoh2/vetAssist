@@ -33,7 +33,7 @@ export default function P02CambiarClave() {
   return (
     <main style={{ maxWidth: 480, margin: "40px auto", padding: "0 20px" }}>
       <section className="card">
-        <h1 style={{ fontSize: 22, marginBottom: 6 }}>P02 · Cambio de Contraseña Obligatorio</h1>
+        <h1 style={{ fontSize: 22, marginBottom: 6 }}>Cambio de contraseña obligatorio</h1>
         <p style={{ color: "var(--ink-secondary)", fontSize: 14, marginBottom: 16 }}>
           Cuenta: <strong>{user?.email}</strong>. Por seguridad, debes reemplazar tu clave temporal
           antes de operar en VetAssist.

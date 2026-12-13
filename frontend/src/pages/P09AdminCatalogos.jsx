@@ -78,7 +78,7 @@ export default function P09AdminCatalogos() {
         }),
       });
       setStatusMsg(
-        `Ficha #${created.id} enviada a revisión cruzada (RF12). Un médico veterinario debe validarla en P03.`
+        `Ficha #${created.id} enviada a revisión clínica cruzada. Un médico veterinario debe validarla antes de publicar.`
       );
       setPagina("");
       setContenido("");
@@ -93,7 +93,7 @@ export default function P09AdminCatalogos() {
     setStatusMsg("");
     try {
       await apiRequest(`/admin/fichas/${fichaId}/publicar`, { method: "POST" });
-      setStatusMsg(`Ficha #${fichaId} publicada e indexada en pgvector.`);
+      setStatusMsg(`Ficha #${fichaId} publicada e indexada para consulta clínica.`);
       await loadAll();
     } catch (err) {
       setError(err.message);
@@ -102,8 +102,8 @@ export default function P09AdminCatalogos() {
 
   return (
     <div>
-      <h1 style={{ fontSize: 22, marginBottom: 14 }}>
-        P09 · Catálogos SAG, Fichas Clínicas y Bitácora Inmutable
+      <h1 style={{ marginBottom: 14 }}>
+        Catálogo SAG, fichas clínicas y auditoría
       </h1>
 
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
@@ -111,7 +111,7 @@ export default function P09AdminCatalogos() {
 
       <section className="card" style={{ marginBottom: 20 }}>
         <h2 style={{ fontSize: 16, marginBottom: 10 }}>
-          Carga Catálogo SAG (.csv o Listado Excel .xls oficial, SEC-010, máx. 5 MB)
+          Carga de catálogo SAG (.csv o Listado Excel .xls oficial, máx. 5 MB)
         </h2>
         <form onSubmit={handleUploadCsv} style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
           <input
@@ -170,7 +170,7 @@ export default function P09AdminCatalogos() {
 
       <section className="card" style={{ marginBottom: 20 }}>
         <h2 style={{ fontSize: 16, marginBottom: 10 }}>
-          Redactar nueva versión de ficha clínica (flujo RF12)
+          Redactar nueva versión de ficha clínica (revisión cruzada)
         </h2>
         <form onSubmit={handleCreateFicha}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
@@ -214,7 +214,7 @@ export default function P09AdminCatalogos() {
             />
           </div>
           <button type="submit" className="btn btn-brand" disabled={!enfId || !fuenteId}>
-            Enviar a revisión clínica (RF12)
+            Enviar a revisión clínica
           </button>
         </form>
       </section>
@@ -247,7 +247,7 @@ export default function P09AdminCatalogos() {
                     </button>
                   ) : (
                     <span style={{ fontSize: 12, color: "var(--ink-secondary)" }}>
-                      {f.estado === "publicada" ? "Activa en pgvector" : "Requiere validación RF12 en P03"}
+                      {f.estado === "publicada" ? "Publicada" : "Pendiente de validación médica"}
                     </span>
                   )}
                 </td>
@@ -258,7 +258,7 @@ export default function P09AdminCatalogos() {
       </section>
 
       <section className="card table-wrap">
-        <h2 style={{ fontSize: 16, marginBottom: 10 }}>Bitácora Inmutable (últimos {auditoria.length} eventos)</h2>
+        <h2 style={{ fontSize: 16, marginBottom: 10 }}>Registro de auditoría (últimos {auditoria.length} eventos)</h2>
         <table>
           <thead>
             <tr>

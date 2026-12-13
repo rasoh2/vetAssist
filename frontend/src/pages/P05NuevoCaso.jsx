@@ -85,7 +85,7 @@ export default function P05NuevoCaso() {
       setNewTutorContacto("");
       setUrgenciaSinTutor(false);
       setStatusMsg(
-        `Paciente "${created.nombre}" (${created.tutor_nombre}) agregado y seleccionado. Puedes editar al tutor luego en P04.`
+        `Paciente "${created.nombre}" (${created.tutor_nombre}) agregado y seleccionado. Puedes completar o editar los datos del tutor luego en Pacientes.`
       );
     } catch (err) {
       setError(err.message);
@@ -105,7 +105,7 @@ export default function P05NuevoCaso() {
 
   async function handleExtraerIA() {
     if (!textoLibre.trim()) {
-      setError("Escribe primero la anamnesis en texto libre para usar la extracción asistida RF04.");
+      setError("Escribe primero la anamnesis para sugerir signos desde el texto.");
       return;
     }
     setError("");
@@ -130,7 +130,7 @@ export default function P05NuevoCaso() {
         body: JSON.stringify({ texto_libre: textoLibre }),
       });
       setSugeridos(res.signos_sugeridos || []);
-      setStatusMsg("Extracción RF04 lista (sin PII). Haz clic en los chips sugeridos para confirmarlos.");
+      setStatusMsg("Signos sugeridos listos. Haz clic sobre los que correspondan para confirmarlos.");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -141,7 +141,7 @@ export default function P05NuevoCaso() {
   async function handleGuardarYContinuar(e) {
     e.preventDefault();
     if (seleccionados.length === 0) {
-      setError("Selecciona o confirma al menos un signo clínico antes de continuar a P06.");
+      setError("Selecciona o confirma al menos un signo clínico antes de continuar.");
       setShowCatalogo(true);
       return;
     }
@@ -214,10 +214,10 @@ export default function P05NuevoCaso() {
           marginBottom: 14,
         }}
       >
-        <h1 style={{ fontSize: 22 }}>
+        <h1 style={{ fontSize: 24 }}>
           {triageCompleted
-            ? `P05 · Nuevo Caso (${tipo === "emergencia" ? "P05-A Emergencia" : "P05-B Consulta"})`
-            : "P05 · Nuevo Caso — Evaluación Guiada de Triage"}
+            ? `Nueva atención (${tipo === "emergencia" ? "Urgencia" : "Consulta"})`
+            : "Nueva atención — Evaluación inicial de triage"}
         </h1>
         {triageCompleted && (
           <button
@@ -257,8 +257,8 @@ export default function P05NuevoCaso() {
               }}
             >
               <span>
-                <strong>Asistente de Triage:</strong> orientado como{" "}
-                <strong>{tipo === "emergencia" ? "EMERGENCIA (P05-A)" : "CONSULTA ESTABLE (P05-B)"}</strong>
+                <strong>Orientación de triage:</strong>{" "}
+                <strong>{tipo === "emergencia" ? "Atención de urgencia" : "Consulta clínica estable"}</strong>
                 {seleccionados.length > 0 ? ` · ${seleccionados.length} signo(s) ya precargado(s).` : "."}
               </span>
               <button
@@ -349,7 +349,7 @@ export default function P05NuevoCaso() {
                     onChange={(e) => setUrgenciaSinTutor(e.target.checked)}
                   />
                   <label htmlFor="quick-pac-urg" style={{ fontSize: 13, fontWeight: 600 }}>
-                    Urgencia rápida (completar datos del tutor después en P04)
+                    Urgencia rápida (completar datos del tutor después)
                   </label>
                 </div>
 
@@ -367,7 +367,7 @@ export default function P05NuevoCaso() {
                       />
                     </div>
                     <div className="field">
-                      <label htmlFor="quick-tutor-contacto">Contacto tutor (AES-256) *</label>
+                      <label htmlFor="quick-tutor-contacto">Teléfono o correo del tutor *</label>
                       <input
                         id="quick-tutor-contacto"
                         required
@@ -392,8 +392,8 @@ export default function P05NuevoCaso() {
                   <div className="field">
                     <label htmlFor="caso-tipo">Modalidad</label>
                     <select id="caso-tipo" value={tipo} onChange={(e) => setTipo(e.target.value)}>
-                      <option value="emergencia">P05-A · Emergencia</option>
-                      <option value="consulta">P05-B · Consulta</option>
+                      <option value="emergencia">Atención de urgencia</option>
+                      <option value="consulta">Consulta clínica</option>
                     </select>
                   </div>
                 )}
@@ -423,7 +423,7 @@ export default function P05NuevoCaso() {
               </div>
 
               <div className="field">
-                <label htmlFor="caso-texto">Anamnesis / motivo de consulta (se sanea PII antes de IA)</label>
+                <label htmlFor="caso-texto">Anamnesis y motivo de consulta</label>
                 <textarea
                   id="caso-texto"
                   rows={3}
@@ -463,7 +463,7 @@ export default function P05NuevoCaso() {
                       disabled={loadingRF04 || !textoLibre.trim()}
                       onClick={handleExtraerIA}
                     >
-                      {loadingRF04 ? "Analizando (RF04)..." : "Detectar más signos con IA (RF04)"}
+                      {loadingRF04 ? "Analizando anamnesis..." : "Sugerir signos desde anamnesis"}
                     </button>
                     <button
                       type="button"
@@ -479,7 +479,7 @@ export default function P05NuevoCaso() {
 
                 {seleccionados.length === 0 ? (
                   <p style={{ fontSize: 13, color: "var(--ink-secondary)" }}>
-                    Aún no hay signos seleccionados. Elige al menos uno abajo o usa la detección asistida RF04.
+                    Aún no hay signos seleccionados. Elige al menos uno del catálogo o usa las sugerencias desde anamnesis.
                   </p>
                 ) : (
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -500,7 +500,7 @@ export default function P05NuevoCaso() {
                 {sugeridosNuevos.length > 0 && (
                   <div style={{ marginTop: 12 }}>
                     <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
-                      Sugeridos adicionales por IA RF04 (clic para confirmar):
+                      Signos sugeridos desde el relato (clic para confirmar):
                     </div>
                     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                       {sugeridosNuevos.map((s) => (
@@ -543,8 +543,8 @@ export default function P05NuevoCaso() {
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
                 <button type="submit" className="btn btn-brand" disabled={savingCaso}>
                   {savingCaso
-                    ? "Guardando y calculando..."
-                    : "Guardar y Continuar a Asistencia Diagnóstica (P06) →"}
+                    ? "Guardando y evaluando..."
+                    : "Guardar y ver diagnóstico diferencial →"}
                 </button>
               </div>
             </form>

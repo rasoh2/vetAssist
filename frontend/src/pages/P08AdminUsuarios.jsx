@@ -83,7 +83,7 @@ export default function P08AdminUsuarios() {
 
   return (
     <div>
-      <h1 style={{ fontSize: 22, marginBottom: 14 }}>P08 · Gestión de Usuarios (Admin)</h1>
+      <h1 style={{ marginBottom: 14 }}>Gestión de usuarios</h1>
 
       {error && (
         <div className="alert alert-danger" role="alert">
@@ -98,7 +98,7 @@ export default function P08AdminUsuarios() {
             <code>{tempInfo.clave_temporal}</code> para <strong>{tempInfo.usuario.email}</strong>
           </div>
           <div style={{ fontSize: 12, marginTop: 4 }}>
-            Entrégala al profesional por canal interno; se exige cambio obligatorio en P02 al ingresar.
+            Entrégala al profesional por canal interno; deberá cambiarla obligatoriamente al ingresar.
           </div>
         </div>
       )}

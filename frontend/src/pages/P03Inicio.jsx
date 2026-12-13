@@ -40,7 +40,7 @@ export default function P03Inicio() {
     setStatusMsg("");
     try {
       await apiRequest(`/fichas/${fichaId}/validar`, { method: "POST" });
-      setStatusMsg(`Ficha #${fichaId} validada por revisión cruzada RF12.`);
+      setStatusMsg(`Ficha #${fichaId} validada por revisión clínica cruzada.`);
       await loadData();
     } catch (err) {
       setError(err.message);
@@ -59,13 +59,13 @@ export default function P03Inicio() {
           marginBottom: 18,
         }}
       >
-        <h1 style={{ fontSize: 22 }}>P03 · Inicio y Asistente de Triage Felino</h1>
+        <h1 style={{ fontSize: 24 }}>Inicio clínico</h1>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <Link to="/pacientes" className="btn btn-outline">
-            + Pacientes (P04)
+            + Pacientes y tutores
           </Link>
           <Link to="/casos/nuevo" className="btn btn-outline">
-            Ir directo a Nuevo Caso (P05)
+            Nueva atención
           </Link>
         </div>
       </div>
@@ -111,7 +111,7 @@ export default function P03Inicio() {
                   <td>{new Date(c.creado_en).toLocaleString()}</td>
                   <td>
                     <Link to={`/asistencia?caso=${c.id}`} className="btn btn-outline">
-                      Ver P06 →
+                      Revisar caso →
                     </Link>
                   </td>
                 </tr>
@@ -123,7 +123,7 @@ export default function P03Inicio() {
 
       <section className="card table-wrap">
         <h2 style={{ fontSize: 16, marginBottom: 12 }}>
-          Fichas pendientes de revisión cruzada RF12 ({fichasRevision.length})
+          Fichas clínicas pendientes de revisión ({fichasRevision.length})
         </h2>
         {fichasRevision.length === 0 ? (
           <p style={{ color: "var(--ink-secondary)" }}>No hay fichas esperando validación clínica.</p>
@@ -148,7 +148,7 @@ export default function P03Inicio() {
                     <td>{f.fuente_titulo} · p. {f.pagina}</td>
                     <td>
                       {f.revisor_id ? (
-                        <span className="badge badge-ok">Validada RF12</span>
+                        <span className="badge badge-ok">Validada</span>
                       ) : (
                         <span className="badge badge-warning">Pendiente</span>
                       )}
@@ -160,11 +160,11 @@ export default function P03Inicio() {
                           className="btn btn-brand"
                           onClick={() => handleValidarFicha(f.id)}
                         >
-                          Validar (RF12)
+                          Validar ficha
                         </button>
                       ) : (
                         <span style={{ fontSize: 12, color: "var(--ink-secondary)" }}>
-                          {f.revisor_id ? "Lista para publicar en P09" : "Redactor no puede auto-validar"}
+                          {f.revisor_id ? "Lista para publicar por administración" : "Requiere validación de otro profesional"}
                         </span>
                       )}
                     </td>

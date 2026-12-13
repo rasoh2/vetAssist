@@ -2,16 +2,16 @@ import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const CLINIC_LINKS = [
-  { to: "/inicio", label: "P03 · Inicio / Bandeja" },
-  { to: "/pacientes", label: "P04 · Pacientes" },
-  { to: "/casos/nuevo", label: "P05 · Nuevo Caso" },
-  { to: "/asistencia", label: "P06 · Asistencia Diagnóstica" },
-  { to: "/dosis-rag", label: "P07 · Dosis y RAG" },
+  { to: "/inicio", label: "Inicio clínico" },
+  { to: "/pacientes", label: "Pacientes y tutores" },
+  { to: "/casos/nuevo", label: "Nueva atención" },
+  { to: "/asistencia", label: "Diagnóstico diferencial" },
+  { to: "/dosis-rag", label: "Dosificación y manual" },
 ];
 
 const ADMIN_LINKS = [
-  { to: "/admin/usuarios", label: "P08 · Usuarios" },
-  { to: "/admin/catalogos", label: "P09 · Catálogos y Bitácora" },
+  { to: "/admin/usuarios", label: "Usuarios" },
+  { to: "/admin/catalogos", label: "Catálogo SAG y fichas" },
 ];
 
 export default function AppLayout() {

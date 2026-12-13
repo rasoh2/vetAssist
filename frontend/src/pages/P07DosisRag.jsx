@@ -198,8 +198,8 @@ export default function P07DosisRag() {
 
   return (
     <div>
-      <h1 style={{ fontSize: 22, marginBottom: 14 }}>
-        P07 · Calculadora de Dosis (Decimal) y Chat RAG Citado
+      <h1 style={{ marginBottom: 14 }}>
+        Dosificación y consulta bibliográfica
       </h1>
 
       {error && (
@@ -210,7 +210,7 @@ export default function P07DosisRag() {
 
       {enfermedadElegida && (
         <div className="alert alert-ok" role="status">
-          <strong>Orientación seleccionada desde P06:</strong> {enfermedadElegida} — medicamento de referencia precargado y dosis calculada automáticamente según peso del paciente (validar siempre criterio médico veterinario).
+          <strong>Orientación seleccionada:</strong> {enfermedadElegida} — dosis de referencia del manual calculada según peso del paciente (validar siempre criterio médico veterinario).
         </div>
       )}
 
@@ -234,7 +234,7 @@ export default function P07DosisRag() {
         }}
       >
         <section className="card">
-          <h2 style={{ fontSize: 16, marginBottom: 10 }}>Calculadora Determinista (0.1 – 15.0 kg)</h2>
+          <h2 style={{ fontSize: 16, marginBottom: 10 }}>Calculadora de dosis por peso (0.1 – 15.0 kg)</h2>
           <form onSubmit={handleCalcularDosis}>
             <div className="field">
               <label htmlFor="p07-med">Medicamento y vía (referencia)</label>
@@ -287,7 +287,7 @@ export default function P07DosisRag() {
         </section>
 
         <section className="card">
-          <h2 style={{ fontSize: 16, marginBottom: 10 }}>Chat RAG Documental (Umbral &ge; 0.75)</h2>
+          <h2 style={{ fontSize: 16, marginBottom: 10 }}>Consulta al manual clínico</h2>
           <div
             style={{
               maxHeight: 280,
@@ -306,18 +306,18 @@ export default function P07DosisRag() {
             ) : (
               mensajes.map((m) => (
                 <div key={m.id} style={{ marginBottom: 10 }}>
-                  <strong>{m.autor === "usuario" ? "Tú" : "VetAssist RAG"}:</strong>
+                  <strong>{m.autor === "usuario" ? "Profesional" : "Asistente bibliográfico"}:</strong>
                   <div style={{ marginTop: 2 }}>{renderSafeFormattedText(m.contenido)}</div>
                   {m.sin_respaldo && (
                     <div>
-                      <span className="badge badge-warning">Sin respaldo documental suficiente</span>
+                      <span className="badge badge-warning">Sin respaldo en el manual</span>
                     </div>
                   )}
                   {m.citas?.length > 0 && (
                     <div style={{ fontSize: 12, color: "var(--ink-secondary)", marginTop: 2 }}>
-                      Citas:{" "}
+                      Referencia:{" "}
                       {m.citas
-                        .map((c) => `#${c.fragmento_id} ${c.fuente} p.${c.pagina} (${c.similitud})`)
+                        .map((c) => `${c.fuente} (p. ${c.pagina})`)
                         .join(" · ")}
                     </div>
                   )}
@@ -341,7 +341,7 @@ export default function P07DosisRag() {
               placeholder="Ej. ¿Qué signos presenta la obstrucción uretral felina?"
             />
             <button type="submit" className="btn btn-brand" disabled={!casoId || loadingChat}>
-              {loadingChat ? "Consultando Gemini..." : "Consultar"}
+              {loadingChat ? "Buscando en el manual..." : "Consultar"}
             </button>
           </form>
         </section>

@@ -63,7 +63,7 @@ export default function P04Pacientes() {
       setNombre("");
       setTutorNombre("");
       setTutorContacto("");
-      setStatusMsg(`Paciente "${created.nombre}" y tutor "${created.tutor_nombre}" registrados (contacto cifrado AES-256).`);
+      setStatusMsg(`Paciente "${created.nombre}" y tutor "${created.tutor_nombre}" registrados correctamente.`);
       await loadPacientes();
     } catch (err) {
       setError(err.message);
@@ -98,7 +98,7 @@ export default function P04Pacientes() {
         }),
       });
       setEditingId(null);
-      setStatusMsg(`Datos de "${updated.nombre}" y su tutor actualizados (re-cifrado AES-256).`);
+      setStatusMsg(`Datos de "${updated.nombre}" y su tutor actualizados correctamente.`);
       await loadPacientes();
     } catch (err) {
       setError(err.message);
@@ -107,7 +107,7 @@ export default function P04Pacientes() {
 
   return (
     <div>
-      <h1 style={{ fontSize: 22, marginBottom: 14 }}>P04 · Pacientes Felinos y Tutores</h1>
+      <h1 style={{ marginBottom: 14 }}>Pacientes felinos y tutores</h1>
 
       {error && (
         <div className="alert alert-danger" role="alert">
@@ -121,7 +121,7 @@ export default function P04Pacientes() {
       )}
 
       <section className="card" style={{ marginBottom: 20 }}>
-        <h2 style={{ fontSize: 16, marginBottom: 12 }}>Registrar paciente y tutor (contacto cifrado AES-256)</h2>
+        <h2 style={{ fontSize: 16, marginBottom: 12 }}>Registrar paciente y tutor</h2>
         <form
           onSubmit={handleCreate}
           style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}
@@ -150,7 +150,7 @@ export default function P04Pacientes() {
             />
           </div>
           <div className="field">
-            <label htmlFor="pac-contacto">Contacto tutor (AES-256)</label>
+            <label htmlFor="pac-contacto">Teléfono o correo del tutor</label>
             <input
               id="pac-contacto"
               required
@@ -217,7 +217,7 @@ export default function P04Pacientes() {
               />
             </div>
             <div className="field">
-              <label htmlFor="edit-pac-contacto">Contacto tutor (AES-256)</label>
+              <label htmlFor="edit-pac-contacto">Teléfono o correo del tutor</label>
               <input
                 id="edit-pac-contacto"
                 required
@@ -280,7 +280,7 @@ export default function P04Pacientes() {
               <th>Paciente</th>
               <th>Sexo / Estado</th>
               <th>Tutor</th>
-              <th>Contacto descifrado</th>
+              <th>Contacto</th>
               <th>Acciones</th>
             </tr>
           </thead>
