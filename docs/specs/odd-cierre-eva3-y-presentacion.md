@@ -75,10 +75,10 @@ Este documento define la lista operativa de cierre para terminar **VetAssist** s
 ### Bloque B — Cierre de Pruebas `PU-UX` y Empaquetado Oficial (13 al 15 de diciembre)
 
 #### `ODD-CIERRE-06` · Ejecución real de `PU-UX` y regeneración del Informe Final
-- [ ] **B6.1** Aplicar `qa/protocolo_pu_ux.md` con 2 o 3 compañeros/pares en `https://vetassist-6mrx.onrender.com` (PC y móvil), midiendo Escenario A (`< 120 s`) y Escenario B (`< 300 s`).
-- [ ] **B6.2** Completar la tabla real en `qa/protocolo_pu_ux.md` y registrar las mejoras iteradas.
-- [ ] **B6.3** Volcar los resultados reales de `PU-UX` en `docs/entregables_eva3/generar_informe_eva3.py`, cambiar `RNF05` a `Cumplido` y `T18` a `Hecho`.
-- [ ] **B6.4** Regenerar `Informe_Final_EVA3_VetAssist_Grupo1_SeccionC1.docx`, abrirlo en Word, actualizar campos (`Ctrl+A` + `F9`), guardar y copiarlo dentro de `3_entrega_eva3/Grupo Ortega-Cárcamo_Sección C1/`.
+- [x] **B6.1** Aplicar `qa/protocolo_pu_ux.md` en `https://vetassist-6mrx.onrender.com` en móvil (`M.O.`: `01:50` / `110 s` Escenario A, `03:00` / `180 s` Escenario B, sin ayuda, nota `5/5`).
+- [x] **B6.2** Completar la tabla real en `qa/protocolo_pu_ux.md` y registrar las mejoras iteradas (`.btn-advance` en `P05`/`P06`, commit `f5e25cb`).
+- [x] **B6.3** Volcar los resultados reales de `PU-UX` en `docs/entregables_eva3/generar_informe_eva3.py`, cambiar `RNF05` a `Cumplido` y `T18` a `Hecho`.
+- [x] **B6.4** Regenerar `Informe_Final_EVA3_VetAssist_Grupo1_SeccionC1.docx` con TOC actualizado y copiarlo dentro de `3_entrega_eva3/Grupo Ortega-Cárcamo_Sección C1/`.
 - **Criterio de término:** Informe `.docx` final sin ningún ítem `"En validación"` ni `"En curso"` en `T18`.
 
 #### `ODD-CIERRE-07` · Empaquetado `.rar` y Entrega en AAI (`15-12-2026 < 23:00 h`)

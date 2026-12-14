@@ -933,7 +933,7 @@ def build_report() -> None:
             ["RNF02", "Seguridad OWASP", "Argon2id, PyJWT HttpOnly+CSRF, SAST/SCA 0 críticos.", "bandit 0, ruff 0, mypy 0, pip-audit 0, eslint 0, npm audit 0 High/Crit.", "Cumplido"],
             ["RNF03", "Privacidad", "AES-256 pgcrypto en contacto tutor; 0 PII a IA; Admin 403.", "Verificado en PG16 (BYTEA) + pii_filter.py (PI-09) + RBAC (PI-05).", "Cumplido"],
             ["RNF04", "Integridad IA", "Umbral coseno >= 0.75, citas desde BD y negación controlada.", "eval_rag.py: 19/20 (95.0 %) y 5/5 (100 %) negación controlada.", "Cumplido"],
-            ["RNF05", "Usabilidad / WCAG", "Responsive <= 412 px, botones >= 44 px, < 2 min / < 5 min.", "UI responsive validada (1366/768/412 px); PU-UX protocolizada.", "En validación PU-UX"],
+            ["RNF05", "Usabilidad / WCAG", "Responsive <= 412 px, botones >= 44 px, < 2 min / < 5 min.", "UI responsive validada + PU-UX móvil real (M.O.): 110 s / 180 s (5/5).", "Cumplido"],
             ["RNF06", "Mantenibilidad", "Cobertura >= 80 % dominio Python; Adapter ProveedorIA.", "92 % cobertura real en app/domain + app/core (12/12 pytest).", "Cumplido"],
             ["RNF07", "Auditoría", "Tabla auditoria inmutable (trigger + REVOKE) y X-Request-ID.", "trg_auditoria_inmutable + REVOKE en vetassist_app verificados.", "Cumplido"],
             ["RNF08", "Portabilidad", "Operable local, Docker Compose (4 cont.) y nube HTTPS.", "Live en https://vetassist-6mrx.onrender.com + Docker + local PG16.", "Cumplido"],
@@ -972,7 +972,7 @@ def build_report() -> None:
     add_h3(doc, "5.1.4. Pruebas con Usuarios Simulados e Iteración del Diseño")
     add_p(
         doc,
-        "Para validar la usabilidad real en clínica y terreno se diseñó el protocolo cronometrado PU-UX (qa/protocolo_pu_ux.md) sobre https://vetassist-6mrx.onrender.com en escritorio y móvil (<= 412 px), evaluando el flujo de urgencia (meta < 120 s) y el flujo de consulta, dosis y manual (meta < 300 s). Con base en la auditoría iterativa de UX/UI y QA móvil del equipo sobre despliegues reales, se incorporaron mejoras sustanciales antes del congelamiento de código: incorporación del asistente guiado de triage en P03 y P05 (commits 9d35396, 87542c9), alta y edición de tutores (c2b8786), ampliación clínica a 25 patologías y 30 fármacos (0bcdef2, 1681b93, 3801f65), limpieza de jerga técnica y cinta discreta (8d7c4d9) y menú hamburguesa + tablas en tarjetas móviles (c87077b). La Tabla 5 resume la verificación de usabilidad y responsividad ejecutada sobre la versión final.",
+        "Para validar la usabilidad real en clínica y terreno se aplicó el protocolo cronometrado PU-UX (qa/protocolo_pu_ux.md) sobre https://vetassist-6mrx.onrender.com en escritorio y móvil (<= 412 px), evaluando el flujo de urgencia (meta < 120 s) y el flujo de consulta, dosis y manual (meta < 300 s). La participante simulada externa (M.O., estudiante de 4.° medio, sin experiencia previa en la plataforma) completó ambos recorridos desde teléfono móvil sin ayuda en 01:50 (110 s) y 03:00 (180 s) respectivamente, calificando la facilidad con 5/5 y aportando una observación concreta sobre la similitud cromática entre los chips de signos y el botón inferior de avance. A partir de ese hallazgo real se creó la clase diferenciada .btn-advance (#1d4ed8, WCAG AA) en P05 y P06 (commit f5e25cb), sumándose a las mejoras previas de triage guiado (9d35396, 87542c9), alta/edición de tutores (c2b8786), 25 patologías y 30 fármacos (0bcdef2, 1681b93, 3801f65), limpieza de jerga técnica (8d7c4d9) y menú hamburguesa + tarjetas móviles (c87077b). La Tabla 5 resume la verificación de usabilidad y responsividad sobre la versión final.",
     )
     add_table(
         doc,
@@ -1135,7 +1135,7 @@ def build_report() -> None:
             ["PR-02 (Latencia RAG)", "Tiempo respuesta p95 ServicioRAG con Gemini real.", "p95 < 10,000 ms y 0 % errores HTTP 500.", "p95 = 3,534.9 ms (max 3,534.9 ms, 5 corridas) y 0 errores HTTP 500.", "Cumple (2.8x mejor)"],
             ["PS-01..PS-05 (SAST/SCA)", "Escaneo estático, tipado y vulnerabilidades críticas.", "0 hallazgos críticos/altos en SAST y dependencias.", "bandit 0, ruff 0, mypy 0 (41 archivos), pip-audit 0, eslint 0, npm audit 0 High/Crit.", "Cumple"],
             ["Carga k6 / DAST ZAP", "Estrés concurrente k6 y escaneo dinámico OWASP ZAP.", "Scripts definidos y listos para entorno dedicado.", "qa/k6_load.js implementado; no ejecutado localmente por restricción de hardware (8 GB RAM).", "Documentado / No ejecutado local"],
-            ["PU-UX (Usabilidad)", "Verificación escritorio, media pantalla y móvil 375–412 px.", "WCAG AA, menú móvil operable y sin desborde horizontal.", "Verificado en producción; menú colapsable, .table-cards e inputs 16 px activos.", "Cumple (protocolo PU-UX listo)"],
+            ["PU-UX (Usabilidad)", "Verificación escritorio, media pantalla y móvil 375–412 px.", "WCAG AA, menú móvil operable y sin desborde horizontal.", "Móvil sin ayuda (M.O.): 110 s (<120 s) y 180 s (<300 s), nota 5/5; mejora .btn-advance (f5e25cb).", "Cumple"],
         ],
         col_widths_cm=[2.6, 3.2, 3.4, 4.7, 2.1],
         font_size=8.4,
@@ -1160,7 +1160,7 @@ def build_report() -> None:
             ["Sprint 2 — Diseño 4+1, BD, Seguridad y Prototipo", "05-11-2026 al 18-11-2026", "Arquitectura 4+1, DDL PG16, Plan QA, 6 diagramas y prototipo P01–P09 (SCRUM-20..30).", "Cerrado (100 %)"],
             ["Hito Evaluación Sumativa 2 (20 %)", "26-11-2026", "Informe Sumativa 2 + Ortega-Carcamo-seccion-c1.zip entregado en AAI.", "Entregado"],
             ["Sprint 3 — Desarrollo MVP Fase 1", "19-11-2026 al 02-12-2026", "FastAPI, PG16 real, Auth/RBAC, Pacientes AES-256, Fichas reales y MotorReglas (SCRUM-10..12, 15, 16).", "Cerrado (100 %)"],
-            ["Sprint 4 — Desarrollo Fase 2, Nube y QA", "03-12-2026 al 16-12-2026", "RAG Gemini (95 %), Dosis Decimal, 228 SAG, Despliegue Neon+Render, QA y Documentación (SCRUM-13, 14, 17, 31, 32, 35).", "En cierre (90 %)"],
+            ["Sprint 4 — Desarrollo Fase 2, Nube y QA", "03-12-2026 al 16-12-2026", "RAG Gemini (95 %), Dosis Decimal, 228 SAG, Despliegue Neon+Render, QA, PU-UX y Documentación (SCRUM-13, 14, 17, 31, 32).", "Completado (100 %)"],
             ["Hito Evaluación Sumativa 3 (30 %)", "15-12-2026 (< 23:00 h)", "Informe Final EVA 3 + artefactos + código en Grupo Ortega-Cárcamo_Sección C1.rar (AAI).", "En preparación final"],
             ["Hito Evaluación Sumativa 4 (35 %)", "17-12-2026", "Presentación final y defensa individual ante docente (Sección IX).", "Programado"],
         ],
@@ -1195,7 +1195,7 @@ def build_report() -> None:
             ["T15", "Importador SAG SEC-010 (228 felinos) y Admin P08–P09", "03-12", "3 d", "05-12", "S4", "Ambos", "Hecho"],
             ["T16", "Despliegue nube Neon PG16 + Render HTTPS + Docker", "04-12", "2 d", "05-12", "S4", "S.O.", "Hecho"],
             ["T17", "Suite QA automatizada, benchmark HTTP y SAST/SCA", "04-12", "2 d", "05-12", "S4", "S.O.", "Hecho"],
-            ["T18", "Pruebas PU-UX con pares, Informe EVA 3 y .rar AAI", "05-12", "10 d", "15-12", "S4", "Ambos", "En curso"],
+            ["T18", "Pruebas PU-UX, Informe EVA 3 y paquete AAI", "05-12", "10 d", "15-12", "S4", "Ambos", "Hecho"],
             ["T19", "Preparación y Defensa Oral Final ante comisión", "15-12", "3 d", "17-12", "Post", "Ambos", "Pendiente"],
         ],
         col_widths_cm=[1.0, 6.4, 1.3, 1.1, 1.3, 1.1, 1.5, 2.3],
@@ -1274,6 +1274,25 @@ def build_report() -> None:
         ],
         col_widths_cm=[4.2, 5.2, 6.6],
         font_size=8.8,
+    )
+
+    add_h2(doc, "7.3. Propuesta de Plan de Mantención y Sostenibilidad")
+    add_p(
+        doc,
+        "Para asegurar la vigencia clínica, seguridad y escalabilidad operativa de VetAssist en el tiempo, se define un Plan de Mantención estructurado en cuatro frentes con responsables, frecuencias y herramientas verificadas.",
+    )
+    add_table(
+        doc,
+        "Plan de Mantención y Sostenibilidad Operativa de VetAssist.",
+        ["Tipo de Mantención", "Actividades y Alcance", "Frecuencia / SLA", "Herramientas y Responsable"],
+        [
+            ["Correctiva", "Diagnóstico de incidentes HTTP/500 mediante X-Request-ID, revisión de bitácora inmutable y despliegue de parches.", "Ante incidente (SLA < 24 h)", "Render Logs, /api/v1/health, GitHub · Líder Backend"],
+            ["Preventiva", "Auditoría de dependencias SAST/SCA, verificación de backups en Neon PG16 y rotación de secretos JWT_SECRET_KEY / PGCRYPTO_KEY.", "Mensual", "pip-audit, npm audit, bandit, Neon Console · DevSecOps"],
+            ["Adaptativa", "Actualización del catálogo oficial SAG (.xls/.csv) y revisión cruzada de nuevas fichas clínicas felinas (RF12) en pgvector.", "Trimestral", "Importador SEC-010, P09, Gemini Embeddings · Admin + Vet"],
+            ["Evolutiva", "Migración sin cambios de código desde capa gratuita ($0 CLP) hacia VPS con Docker Compose (Caddy 2), pruebas k6/ZAP y nuevas especies.", "Semestral", "Docker Compose, Alembic, qa/k6_load.js · Equipo Full-Stack"],
+        ],
+        col_widths_cm=[2.6, 6.2, 2.8, 4.4],
+        font_size=8.5,
     )
 
     # =========================================================================
