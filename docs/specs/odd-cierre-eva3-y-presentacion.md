@@ -57,7 +57,7 @@ Este documento define la lista operativa de cierre para terminar **VetAssist** s
 - **Criterio de término:** Archivo de presentación terminado y guion con tiempos asignados por expositor.
 
 #### `ODD-CIERRE-04` · Guía de Defensa Oral Individual (EVA 3)
-- [ ] **A4.1** Crear `3_entrega_eva3/guia_defensa_oral_eva3.md` (equivalente actualizado de `2_entrega_eva2/guia_defensa_oral_eva2.md`, **excluido del `.rar`**), con respuestas precisas basadas en el código real:
+- [x] **A4.1** Crear `3_entrega_eva3/guia_defensa_oral_eva3.md` (equivalente actualizado de `2_entrega_eva2/guia_defensa_oral_eva2.md`, **excluido del `.rar`**), con respuestas precisas basadas en el código real:
   - Determinismo (`motor_reglas.py`, `calculadora_dosis.py` en `Decimal`) vs. LLM.
   - RAG anti-alucinación (`pgvector` HNSW, coseno `>= 0.75`, citas *Muñoz Rascón et al., 2015*, `MockProveedorIA`).
   - Seguridad (`Argon2id`, `HttpOnly`+`SameSite=Strict`+CSRF, lockout 5x, RBAC Admin `403`, `pgcrypto` AES-256, `pii_filter.py`, `trg_auditoria_inmutable`).
@@ -78,13 +78,13 @@ Este documento define la lista operativa de cierre para terminar **VetAssist** s
 - [ ] **B6.1** Aplicar `qa/protocolo_pu_ux.md` con 2 o 3 compañeros/pares en `https://vetassist-6mrx.onrender.com` (PC y móvil), midiendo Escenario A (`< 120 s`) y Escenario B (`< 300 s`).
 - [ ] **B6.2** Completar la tabla real en `qa/protocolo_pu_ux.md` y registrar las mejoras iteradas.
 - [ ] **B6.3** Volcar los resultados reales de `PU-UX` en `docs/entregables_eva3/generar_informe_eva3.py`, cambiar `RNF05` a `Cumplido` y `T18` a `Hecho`.
-- [ ] **B6.4** Regenerar `Informe_Final_EVA3_VetAssist_Grupo1_SeccionC1.docx`, abrirlo en Word, actualizar campos (`Ctrl+A` + `F9`), guardar y copiarlo dentro de `3_entrega_eva3/Grupo 1_Sección C1/`.
+- [ ] **B6.4** Regenerar `Informe_Final_EVA3_VetAssist_Grupo1_SeccionC1.docx`, abrirlo en Word, actualizar campos (`Ctrl+A` + `F9`), guardar y copiarlo dentro de `3_entrega_eva3/Grupo Ortega-Cárcamo_Sección C1/`.
 - **Criterio de término:** Informe `.docx` final sin ningún ítem `"En validación"` ni `"En curso"` en `T18`.
 
 #### `ODD-CIERRE-07` · Empaquetado `.rar` y Entrega en AAI (`15-12-2026 < 23:00 h`)
-- [ ] **B7.1** Verificar contenido limpio de `3_entrega_eva3/Grupo 1_Sección C1/` (sin `.env`, sin `node_modules`, sin `.venv`, sin guías internas de defensa).
-- [ ] **B7.2** Comprimir en formato **`.rar`** (según `TIHV43_GUÍA_ABPRO_U3.docx`) con nombre exacto **`Grupo 1_Sección C1.rar`** y validar que descomprime sin errores.
-- [ ] **B7.3** Subir **`Grupo 1_Sección C1.rar`** a la plataforma AAI antes del límite (`15-12-2026 < 23:00 h`, idealmente antes de las `20:00 h`).
+- [ ] **B7.1** Verificar contenido limpio de `3_entrega_eva3/Grupo Ortega-Cárcamo_Sección C1/` (sin `.env`, sin `node_modules`, sin `.venv`, sin guías internas de defensa).
+- [ ] **B7.2** Comprimir en formato **`.rar`** (según `TIHV43_GUÍA_ABPRO_U3.docx`) con nombre exacto **`Grupo Ortega-Cárcamo_Sección C1.rar`** y validar que descomprime sin errores.
+- [ ] **B7.3** Subir **`Grupo Ortega-Cárcamo_Sección C1.rar`** a la plataforma AAI antes del límite (`15-12-2026 < 23:00 h`, idealmente antes de las `20:00 h`).
 - [ ] **B7.4** Pasar **`SCRUM-35`** a `Hecho` en Jira Cloud.
 - **Criterio de término:** Comprobante de entrega en AAI y `SCRUM-35` en `Hecho`.
 

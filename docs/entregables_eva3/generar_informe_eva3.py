@@ -136,7 +136,7 @@ def configure_document(doc: Document) -> None:
     fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
     fp.paragraph_format.space_before = Pt(4)
     fp.paragraph_format.space_after = Pt(0)
-    r_lbl = fp.add_run("VetAssist · Grupo 1, Sección C1 (TIHV43)  —  Página ")
+    r_lbl = fp.add_run("VetAssist · Grupo Ortega-Cárcamo, Sección C1 (TIHV43)  —  Página ")
     r_lbl.font.name = "Arial"
     r_lbl.font.size = Pt(9.5)
     r_lbl.font.color.rgb = MUTED
@@ -503,7 +503,7 @@ def build_cover(doc: Document) -> None:
     # Cuadro de identificación alineado con carátula EVA 2
     meta_rows = [
         ("Asignatura", "Proyecto Integrado (TIHV43)"),
-        ("Sección", "C1 — Grupo 1"),
+        ("Sección", "C1 — Grupo Ortega-Cárcamo"),
         ("Nombre del docente", "Manuel Esteban Rojas Villarroel"),
         ("Integrantes del grupo", "Sebastián Ortega Auriol y Francisco Cárcamo"),
         ("Fecha de entrega", "15 de diciembre de 2026 — Chile"),
@@ -699,7 +699,7 @@ def build_report() -> None:
     add_h2(doc, "1.1. Estructura del Equipo y Roles Asignados")
     add_p(
         doc,
-        "El proyecto VetAssist fue ejecutado por el Grupo 1 de la Sección C1 de la asignatura Proyecto Integrado (TIHV43), conformado por dos integrantes bajo un esquema ágil Scrumban adaptado a equipos reducidos, con patrocinio académico del docente Manuel Esteban Rojas Villarroel. La distribución de responsabilidades se organizó por especialidad técnica con revisiones cruzadas obligatorias antes del cierre de cada Sprint, garantizando cobertura completa de ingeniería de software, experiencia de usuario, base de datos, seguridad aplicativa y aseguramiento de la calidad.",
+        "El proyecto VetAssist fue ejecutado por el Grupo Ortega-Cárcamo de la Sección C1 de la asignatura Proyecto Integrado (TIHV43), conformado por dos integrantes bajo un esquema ágil Scrumban adaptado a equipos reducidos, con patrocinio académico del docente Manuel Esteban Rojas Villarroel. La distribución de responsabilidades se organizó por especialidad técnica con revisiones cruzadas obligatorias antes del cierre de cada Sprint, garantizando cobertura completa de ingeniería de software, experiencia de usuario, base de datos, seguridad aplicativa y aseguramiento de la calidad.",
     )
     add_table(
         doc,
@@ -1161,7 +1161,7 @@ def build_report() -> None:
             ["Hito Evaluación Sumativa 2 (20 %)", "26-11-2026", "Informe Sumativa 2 + Ortega-Carcamo-seccion-c1.zip entregado en AAI.", "Entregado"],
             ["Sprint 3 — Desarrollo MVP Fase 1", "19-11-2026 al 02-12-2026", "FastAPI, PG16 real, Auth/RBAC, Pacientes AES-256, Fichas reales y MotorReglas (SCRUM-10..12, 15, 16).", "Cerrado (100 %)"],
             ["Sprint 4 — Desarrollo Fase 2, Nube y QA", "03-12-2026 al 16-12-2026", "RAG Gemini (95 %), Dosis Decimal, 228 SAG, Despliegue Neon+Render, QA y Documentación (SCRUM-13, 14, 17, 31, 32, 35).", "En cierre (90 %)"],
-            ["Hito Evaluación Sumativa 3 (30 %)", "15-12-2026 (< 23:00 h)", "Informe Final EVA 3 + artefactos + código en Grupo 1_Sección C1.rar (AAI).", "En preparación final"],
+            ["Hito Evaluación Sumativa 3 (30 %)", "15-12-2026 (< 23:00 h)", "Informe Final EVA 3 + artefactos + código en Grupo Ortega-Cárcamo_Sección C1.rar (AAI).", "En preparación final"],
             ["Hito Evaluación Sumativa 4 (35 %)", "17-12-2026", "Presentación final y defensa individual ante docente (Sección IX).", "Programado"],
         ],
         col_widths_cm=[4.2, 3.0, 6.2, 2.6],
@@ -1251,7 +1251,7 @@ def build_report() -> None:
     )
     add_bullet(
         doc,
-        "Paquete Consolidado de Entrega AAI (Grupo 1_Sección C1.rar): ",
+        "Paquete Consolidado de Entrega AAI (Grupo Ortega-Cárcamo_Sección C1.rar): ",
         "Archivo comprimido conforme a las indicaciones de la guía U3, conteniendo el presente Informe Final EVA 3, los artefactos de documentación técnica y el código fuente limpio (sin secretos .env ni carpetas generadas).",
     )
 
@@ -1402,7 +1402,7 @@ def build_report() -> None:
         [
             ["1", "05-11-2026", "Evaluación Sumativa 1 (10 %)", "Diagnóstico, problemática felina, encuesta n=11 y Backlog.", "Aprobado en plataforma AAI con nota 6,6.", "Consolidación de requerimientos RF01–RF12 y RNF01–RNF08."],
             ["2", "26-11-2026", "Evaluación Sumativa 2 (20 %)", "Arquitectura 4+1, DDL PG16, seguridad OWASP y prototipo P01–P09.", "Entrega formal validada en plataforma AAI.", "Inicio de construcción del MVP funcional en Sprint 3."],
-            ["3", "15-12-2026", "Evaluación Sumativa 3 (30 %)", "MVP integrado en nube, 25 fichas, 30 dosis, QA y presente informe.", "Entrega final en AAI (Grupo 1_Sección C1.rar).", "Cierre técnico para defensa oral del 17-12-2026."],
+            ["3", "15-12-2026", "Evaluación Sumativa 3 (30 %)", "MVP integrado en nube, 25 fichas, 30 dosis, QA y presente informe.", "Entrega final en AAI (Grupo Ortega-Cárcamo_Sección C1.rar).", "Cierre técnico para defensa oral del 17-12-2026."],
         ],
         col_widths_cm=[0.9, 2.2, 2.8, 3.6, 3.3, 3.2],
         font_size=8.6,

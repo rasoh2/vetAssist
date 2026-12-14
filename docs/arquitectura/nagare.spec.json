@@ -1,0 +1,504 @@
+{
+  "schema_version": "2.0",
+  "meta": {
+    "title": "VetAssist — Simulador Vivo de Flujo (Nagare)",
+    "subtitle": "Triage, Diagnóstico Determinista, Dosis Exacta, Catálogo SAG, RAG Anti-Alucinación y Seguridad",
+    "repo_name": "vetAssist",
+    "lang": "es",
+    "stack": ["React 18", "Vite 5", "FastAPI", "Python 3.12", "PostgreSQL 16", "pgvector", "pgcrypto", "Gemini API"],
+    "summary": "Plataforma web CDSS felina (0.1–15.0 kg) que separa el cálculo determinista (MotorReglas y CalculadoraDosis en Decimal) del adaptador IA (Gemini API), sobre PostgreSQL 16 híbrido (relacional, JSONB, pgvector HNSW y pgcrypto AES-256).",
+    "updated_at": "2026-12-13",
+    "author": "Grupo Ortega-Cárcamo",
+    "theme": {
+      "mode": "dark",
+      "accent": "#eab308",
+      "brand": "VetAssist · INACAP"
+    }
+  },
+  "views": [
+    {
+      "id": "overview",
+      "level": "overview",
+      "title": "Vista Ejecutiva",
+      "subtitle": "Recorrido completo desde el veterinario/admin hasta el núcleo determinista, IA y Neon PG16 (doble clic para zoom técnico).",
+      "layers": [
+        { "id": "ov_actors", "title": "1. Usuarios", "order": 0 },
+        { "id": "ov_web", "title": "2. Interfaz & API Segura", "order": 1 },
+        { "id": "ov_core", "title": "3. Núcleo Clínico & IA", "order": 2 },
+        { "id": "ov_data", "title": "4. Base Híbrida & Nube", "order": 3 }
+      ],
+      "nodes": [
+        {
+          "id": "ov_vet",
+          "layer": "ov_actors",
+          "kind": "actor",
+          "title": "Veterinario / Técnico",
+          "role": "Triage, anamnesis, ranking, dosis y manual (P01–P07)",
+          "tech": "PC / Móvil <= 412 px",
+          "contract": {
+            "inputs": ["Peso felino (0.1–15.0 kg), síntomas y consultas"],
+            "processing": ["Responde triage y confirma chips de signos"],
+            "outputs": ["Casos clínicos y cálculo de dosis"],
+            "guardrails": ["Confirmación humana obligatoria en signos RF04"]
+          },
+          "files": ["frontend/src/pages/P05NuevoCaso.jsx", "frontend/src/pages/P06Asistencia.jsx"]
+        },
+        {
+          "id": "ov_adm",
+          "layer": "ov_actors",
+          "kind": "actor",
+          "title": "Administrador",
+          "role": "Cuentas, catálogo SAG y publicación RF12 (P08–P09)",
+          "tech": "Rol aislado (HTTP 403 clínico)",
+          "contract": {
+            "inputs": ["Altas/desbloqueos, Excel/CSV SAG y fichas"],
+            "processing": ["Revisión cruzada y gobierno sin ver pacientes"],
+            "outputs": ["Catálogo SAG y fichas publicadas en pgvector"],
+            "guardrails": ["Sin acceso a registros de pacientes ni casos"]
+          },
+          "files": ["frontend/src/pages/P08AdminUsuarios.jsx", "frontend/src/pages/P09AdminCatalogos.jsx"]
+        },
+        {
+          "id": "ov_spa",
+          "layer": "ov_web",
+          "kind": "frontend",
+          "title": "Frontend React 18",
+          "role": "SPA responsiva WCAG 2.1 AA + cookies HttpOnly",
+          "tech": "Vite 5 · X-CSRF-Token",
+          "drill_to_view": "technical",
+          "drill_to_group": "grp_front",
+          "contract": {
+            "inputs": ["Eventos de usuario y respuestas JSON"],
+            "processing": ["Validación inline, menú móvil y ClinicalRibbon fijo"],
+            "outputs": ["Peticiones HTTPS /api/v1/* con CSRF"],
+            "guardrails": ["Cero JWT en localStorage", "Sin dangerouslySetInnerHTML"]
+          },
+          "files": ["frontend/src/styles/tokens.css", "frontend/src/pages/P01Login.jsx", "frontend/src/pages/P07DosisRag.jsx"]
+        },
+        {
+          "id": "ov_api",
+          "layer": "ov_web",
+          "kind": "security",
+          "title": "FastAPI + Seguridad OWASP",
+          "role": "Argon2id, PyJWT, RBAC, anti-IDOR 404 y filtro PII",
+          "tech": "Python 3.12 · :8000",
+          "drill_to_view": "technical",
+          "drill_to_group": "grp_api",
+          "contract": {
+            "inputs": ["Peticiones HTTP con cookie HttpOnly + X-CSRF-Token"],
+            "processing": ["Valida sesión, rol RBAC, rate limit y sanea PII (RNF03)"],
+            "outputs": ["Llamadas a dominio determinista, RAG y auditoría"],
+            "guardrails": ["Bloqueo 5x (HTTP 423)", "Admin 403 en datos clínicos"]
+          },
+          "security": {
+            "zone": "Perimeter API",
+            "auth": "Argon2id + PyJWT HttpOnly/SameSite=Strict + CSRF",
+            "controls": ["Rate limit slowapi", "Anti-IDOR 404", "Filtro pii_filter.py"],
+            "risk": "Controlado por middleware y validación Pydantic v2"
+          },
+          "files": ["backend/app/main.py", "backend/app/core/security.py", "backend/app/core/pii_filter.py"]
+        },
+        {
+          "id": "ov_det",
+          "layer": "ov_core",
+          "kind": "service",
+          "title": "Núcleo Determinista",
+          "role": "MotorReglas + CalculadoraDosis Decimal + Importador SAG",
+          "tech": "Python Decimal · 143.4 ms",
+          "focal": true,
+          "drill_to_view": "technical",
+          "drill_to_group": "grp_domain",
+          "contract": {
+            "inputs": ["Signos confirmados, peso (0.1–15.0 kg) o archivo SAG"],
+            "processing": ["Cálculo exacto en decimal.Decimal sin ningún LLM"],
+            "outputs": ["Ranking con citas y rangos exactos mg/mL + alerta SAG"],
+            "guardrails": ["Rechazo 422 fuera de rango", "Anti-fórmulas SEC-010"]
+          },
+          "files": ["backend/app/domain/motor_reglas.py", "backend/app/domain/calculadora_dosis.py", "backend/app/domain/sag_csv.py"]
+        },
+        {
+          "id": "ov_rag",
+          "layer": "ov_core",
+          "kind": "service",
+          "title": "ServicioRAG + Adapter",
+          "role": "Búsqueda coseno >= 0.75 y citas verificadas",
+          "tech": "ProveedorIA · 3.5 s",
+          "drill_to_view": "technical",
+          "drill_to_group": "grp_ai",
+          "contract": {
+            "inputs": ["Consulta clínica saneada de PII"],
+            "processing": ["Vectoriza consulta, filtra >= 0.75 y valida fragmento_id"],
+            "outputs": ["Respuesta citada o negación controlada automática"],
+            "guardrails": ["Solo fichas estado='publicada'", "MockProveedorIA offline"]
+          },
+          "files": ["backend/app/ai/servicio_rag.py", "backend/app/ai/adapter_gemini.py", "backend/app/ai/adapter_mock.py"]
+        },
+        {
+          "id": "ov_pg",
+          "layer": "ov_data",
+          "kind": "database",
+          "title": "Neon PostgreSQL 16",
+          "role": "18 tablas, JSONB, pgvector 1536d HNSW y pgcrypto AES-256",
+          "tech": "PG 16 · SSL TLS",
+          "focal": true,
+          "contract": {
+            "inputs": ["Consultas SQLAlchemy ACID y búsqueda vectorial coseno"],
+            "processing": ["Persiste casos, cifra contactos y protege bitácora"],
+            "outputs": ["25 fichas, 228 fármacos SAG, 30 dosis y auditoría"],
+            "guardrails": ["REVOKE + trg_auditoria_inmutable", "revisor <> redactor"]
+          },
+          "infra": {
+            "runtime": "Neon Serverless PG16 (AWS US East 2) + Docker Compose",
+            "artifacts": ["render.yaml", "docker-compose.yml"]
+          },
+          "files": ["render.yaml", "docker-compose.yml", "backend/app/db/cli_recover_admin.py"]
+        },
+        {
+          "id": "ov_gem",
+          "layer": "ov_data",
+          "kind": "external",
+          "title": "Google Gemini API",
+          "role": "Embeddings 1536d y redacción acotada (0 PII)",
+          "tech": "TLS 443 · $0 CLP",
+          "contract": {
+            "inputs": ["Texto clínico saneado + fragmentos recuperados"],
+            "processing": ["Genera vector 1536d o síntesis con temperatura <= 0.2"],
+            "outputs": ["Vector numérico o texto citado"],
+            "guardrails": ["Cabecera x-goog-api-key", "Fallback ante 503"]
+          },
+          "files": ["backend/app/ai/adapter_gemini.py", "backend/app/ai/factory.py"]
+        }
+      ],
+      "edges": [
+        { "id": "e_vet_spa", "from": "ov_vet", "to": "ov_spa", "label": "Uso clínico (P01–P07)", "protocol": "HTTPS", "kind": "request" },
+        { "id": "e_adm_spa", "from": "ov_adm", "to": "ov_spa", "label": "Gobierno (P08–P09)", "protocol": "HTTPS", "kind": "request" },
+        { "id": "e_spa_api", "from": "ov_spa", "to": "ov_api", "label": "/api/v1/* + CSRF", "protocol": "JSON", "kind": "request" },
+        { "id": "e_api_spa", "from": "ov_api", "to": "ov_spa", "label": "Respuesta validada", "protocol": "HTTP 200/403", "kind": "response" },
+        { "id": "e_api_det", "from": "ov_api", "to": "ov_det", "label": "Ranking / Dosis / SAG", "protocol": "Python", "kind": "request" },
+        { "id": "e_det_api", "from": "ov_det", "to": "ov_api", "label": "Resultado exacto Decimal", "protocol": "0 LLM", "kind": "response" },
+        { "id": "e_det_pg", "from": "ov_det", "to": "ov_pg", "label": "Fichas y catálogo SAG", "protocol": "SQLAlchemy", "kind": "request" },
+        { "id": "e_api_rag", "from": "ov_api", "to": "ov_rag", "label": "Consulta sin PII", "protocol": "RNF03", "kind": "request" },
+        { "id": "e_rag_api", "from": "ov_rag", "to": "ov_api", "label": "Cita o negación", "protocol": "Pydantic", "kind": "response" },
+        { "id": "e_rag_pg", "from": "ov_rag", "to": "ov_pg", "label": "HNSW coseno >= 0.75", "protocol": "pgvector", "kind": "request" },
+        { "id": "e_rag_gem", "from": "ov_rag", "to": "ov_gem", "label": "Embeddings / Síntesis", "protocol": "HTTPS 443", "kind": "request" },
+        { "id": "e_api_pg", "from": "ov_api", "to": "ov_pg", "label": "Auth, AES-256 y Bitácora", "protocol": "ACID", "kind": "request" }
+      ]
+    },
+    {
+      "id": "technical",
+      "level": "technical",
+      "title": "Deep-Dive Técnico",
+      "subtitle": "Módulos internos reales agrupados por capa de ejecución (Frontend, API/Seguridad, Dominio Determinista e IA).",
+      "layers": [
+        { "id": "t_front", "title": "1. Frontend SPA", "order": 0 },
+        { "id": "t_api", "title": "2. Routers & Seguridad", "order": 1 },
+        { "id": "t_dom", "title": "3. Dominio & IA", "order": 2 },
+        { "id": "t_db", "title": "4. Persistencia & Cloud", "order": 3 }
+      ],
+      "groups": [
+        { "id": "grp_front", "title": "React 18 + Vite 5", "layer": "t_front", "subtitle": "9 vistas responsivas WCAG AA" },
+        { "id": "grp_api", "title": "FastAPI + Core Security", "layer": "t_api", "subtitle": "Auth, RBAC, PII y Auditoría" },
+        { "id": "grp_domain", "title": "Dominio Determinista", "layer": "t_dom", "subtitle": "0 % LLM en clínica" },
+        { "id": "grp_ai", "title": "Adaptador ProveedorIA", "layer": "t_dom", "subtitle": "RAG con umbral >= 0.75" }
+      ],
+      "nodes": [
+        {
+          "id": "t_pages",
+          "layer": "t_front",
+          "group": "grp_front",
+          "kind": "frontend",
+          "title": "P01–P09 Pages",
+          "role": "Triage, diagnóstico, dosis, SAG y panel admin",
+          "tech": "React Router 6",
+          "contract": {
+            "inputs": ["Interacción clínica y administrativa"],
+            "processing": ["Separación estricta de rutas por rol"],
+            "outputs": ["Fetch con credenciales HttpOnly"],
+            "guardrails": ["Botón .btn-advance diferenciado en P05/P06"]
+          },
+          "files": ["frontend/src/pages/P05NuevoCaso.jsx", "frontend/src/pages/P06Asistencia.jsx", "frontend/src/pages/P07DosisRag.jsx"]
+        },
+        {
+          "id": "t_sec",
+          "layer": "t_api",
+          "group": "grp_api",
+          "kind": "security",
+          "title": "security.py & pii_filter.py",
+          "role": "Argon2id, PyJWT, CSRF, bloqueo 5x y saneamiento PII",
+          "tech": "OWASP ASVS",
+          "contract": {
+            "inputs": ["Cookies JWT + headers + texto libre"],
+            "processing": ["Valida token_version y enmascara RUT/teléfono/correo"],
+            "outputs": ["Identidad autenticada y texto limpio"],
+            "guardrails": ["100 % cobertura en security.py"]
+          },
+          "files": ["backend/app/core/security.py", "backend/app/core/pii_filter.py", "backend/app/core/audit.py"]
+        },
+        {
+          "id": "t_routers",
+          "layer": "t_api",
+          "group": "grp_api",
+          "kind": "service",
+          "title": "Routers HTTP",
+          "role": "auth, casos, sugerencias, dosis_rag, admin_*",
+          "tech": "Pydantic v2",
+          "contract": {
+            "inputs": ["JSON validado por esquemas estrictos"],
+            "processing": ["Aplica RBAC y anti-IDOR 404"],
+            "outputs": ["Respuestas tipadas con X-Request-ID"],
+            "guardrails": ["Admin 403 en pacientes/casos"]
+          },
+          "files": ["backend/app/routers/auth.py", "backend/app/routers/casos.py", "backend/app/routers/dosis_rag.py"]
+        },
+        {
+          "id": "t_motor",
+          "layer": "t_dom",
+          "group": "grp_domain",
+          "kind": "service",
+          "title": "motor_reglas.py & calculadora_dosis.py",
+          "role": "Ranking ponderado y dosis exactas en Decimal",
+          "tech": "decimal.Decimal",
+          "focal": true,
+          "contract": {
+            "inputs": ["Signos confirmados y peso 0.1–15.0 kg"],
+            "processing": ["Aritmética decimal exacta"],
+            "outputs": ["Sugerencias y dosis mg/mL reproducibles"],
+            "guardrails": ["95 % cov motor · 94 % cov calculadora"]
+          },
+          "files": ["backend/app/domain/motor_reglas.py", "backend/app/domain/calculadora_dosis.py"]
+        },
+        {
+          "id": "t_rag_srv",
+          "layer": "t_dom",
+          "group": "grp_ai",
+          "kind": "service",
+          "title": "servicio_rag.py & adapter_gemini.py",
+          "role": "Orquestador RAG con negación < 0.75",
+          "tech": "Adapter Pattern",
+          "contract": {
+            "inputs": ["Pregunta clínica sin PII"],
+            "processing": ["Embedding 1536d + búsqueda HNSW + validación citas"],
+            "outputs": ["Respuesta citada o negación controlada"],
+            "guardrails": ["95 % acierto · 100 % negación"]
+          },
+          "files": ["backend/app/ai/servicio_rag.py", "backend/app/ai/adapter_gemini.py"]
+        },
+        {
+          "id": "t_db",
+          "layer": "t_db",
+          "kind": "database",
+          "title": "PostgreSQL 16 (Neon / Docker)",
+          "role": "18 tablas, 24 FK, pgvector HNSW, pgcrypto AES-256",
+          "tech": "Alembic + SQLAlchemy 2",
+          "contract": {
+            "inputs": ["Transacciones ACID"],
+            "processing": ["Cifrado contacto tutor y bitácora inmutable"],
+            "outputs": ["Estado consistente"],
+            "guardrails": ["trg_auditoria_inmutable"]
+          },
+          "files": ["backend/app/db/models.py", "backend/app/db/init_cloud.py"]
+        }
+      ],
+      "edges": [
+        { "id": "te_1", "from": "t_pages", "to": "t_sec", "label": "Cookie + CSRF", "protocol": "HTTPS", "kind": "request" },
+        { "id": "te_2", "from": "t_sec", "to": "t_routers", "label": "Usuario validado", "protocol": "Depends", "kind": "request" },
+        { "id": "te_3", "from": "t_routers", "to": "t_motor", "label": "Cálculo determinista", "protocol": "Decimal", "kind": "request" },
+        { "id": "te_4", "from": "t_routers", "to": "t_rag_srv", "label": "Consulta saneada", "protocol": "RNF03", "kind": "request" },
+        { "id": "te_5", "from": "t_motor", "to": "t_db", "label": "Lee fichas y dosis", "protocol": "SQL", "kind": "request" },
+        { "id": "te_6", "from": "t_rag_srv", "to": "t_db", "label": "HNSW coseno >= 0.75", "protocol": "pgvector", "kind": "request" }
+      ]
+    }
+  ],
+  "datastores": {
+    "summary": "Un único motor PostgreSQL 16 (Neon en la nube / pgvector:pg16 en Docker) unifica datos relacionales, documentos JSONB, vectores 1536d y cifrado AES-256.",
+    "stores": [
+      {
+        "id": "ds_pg16",
+        "name": "Neon PostgreSQL 16 (vetassist)",
+        "engine": "PostgreSQL 16 + pgvector + pgcrypto",
+        "purpose": "Persistencia transaccional ACID, búsqueda semántica HNSW (1536d) y cifrado PII en reposo.",
+        "entities": [
+          { "name": "usuarios", "description": "Cuentas RBAC, Argon2id, bloqueo 5x y token_version" },
+          { "name": "pacientes", "description": "Felinos y tutor_contacto_cifrado BYTEA AES-256 (pgcrypto)" },
+          { "name": "casos", "description": "Anamnesis JSONB (GIN) y clasificación Emergencia/Consulta" },
+          { "name": "fichas", "description": "25 fichas versionadas con revisor_id <> redactor_id" },
+          { "name": "ficha_fragmentos", "description": "Vectores pgvector(1536) con índice HNSW coseno" },
+          { "name": "medicamentos", "description": "228 registros SAG + 30 dosis posológicas Cap. 28" },
+          { "name": "auditoria", "description": "Bitácora inmutable protegida por REVOKE y trigger" }
+        ],
+        "files": ["backend/app/db/models.py", "backend/app/db/init_cloud.py"]
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "sc_emergencia",
+      "view": "overview",
+      "category": "happy_path",
+      "name": "1. Emergencia y Dosis (100 % Determinista)",
+      "color": "#eab308",
+      "description": "Flujo clínico P05-A → P06 → P07 donde ninguna IA interviene en el ranking ni en la dosis.",
+      "steps": [
+        {
+          "edge": "e_vet_spa",
+          "title": "Profesional ingresa caso de Emergencia (4.5 kg)",
+          "detail": "Confirma signos en chips en P05 y presiona el botón azul avanzar.",
+          "payload": "{ tipo: 'EMERGENCIA', peso_kg: 4.5, signos: ['estranguria', 'vejiga_distendida'] }",
+          "decision": "Validación de peso 0.1–15.0 kg y confirmación humana de signos.",
+          "metric": "P05"
+        },
+        {
+          "edge": "e_spa_api",
+          "title": "Envío autenticado con cookie HttpOnly + CSRF",
+          "detail": "Petición POST /api/v1/casos/{id}/sugerencias.",
+          "payload": "Cookie: access_token (HttpOnly) + X-CSRF-Token",
+          "decision": "FastAPI verifica sesión clínica y rol usuario_salud.",
+          "metric": "JWT OK"
+        },
+        {
+          "edge": "e_api_det",
+          "title": "Paso directo al Núcleo Determinista",
+          "detail": "Cero llamadas a Gemini en diagnóstico y cálculo de dosis.",
+          "payload": "signos_confirmados + peso_kg=4.5",
+          "decision": "Ejecuta motor_reglas.py y calculadora_dosis.py en Decimal.",
+          "metric": "0 LLM"
+        },
+        {
+          "edge": "e_det_pg",
+          "title": "Consulta fichas publicadas y catálogo SAG",
+          "detail": "Lee las 25 fichas felinas y 228 fármacos SAG en Neon PG16.",
+          "payload": "SELECT ... WHERE estado='publicada'",
+          "decision": "Retorna reglas ponderadas, citas y condición de venta SAG.",
+          "metric": "SQL"
+        },
+        {
+          "edge": "e_det_api",
+          "title": "Cálculo exacto en decimal.Decimal",
+          "detail": "Calcula rango mg y mL reproducible sin errores de punto flotante.",
+          "payload": "{ fludt: 0.92, dosis_mg: '0.4500-0.9000', ml: '0.0900-0.1800' }",
+          "decision": "Empaqueta resultado determinista con página del manual.",
+          "metric": "143.4 ms",
+          "auto_next": true
+        },
+        {
+          "edge": "e_api_spa",
+          "title": "Despliegue en P06/P07 con cita y alerta SAG",
+          "detail": "Muestra 'Sugerencia Clínica', página de Muñoz Rascón et al. (2015) y receta SAG.",
+          "payload": "HTTP 200 OK + X-Request-ID",
+          "decision": "Profesional toma la decisión clínica final.",
+          "metric": "200 OK"
+        }
+      ]
+    },
+    {
+      "id": "sc_rag",
+      "view": "overview",
+      "category": "happy_path",
+      "name": "2. Chat al Manual (Anti-Alucinación >= 0.75)",
+      "color": "#22c55e",
+      "description": "Consulta bibliográfica en P07 con filtro PII (RNF03) y rechazo controlado fuera de dominio.",
+      "steps": [
+        {
+          "edge": "e_vet_spa",
+          "title": "Veterinario consulta en el chat de P07",
+          "detail": "Pregunta sobre signos de FLUTD (o pregunta fuera de dominio).",
+          "payload": "{ pregunta: '¿Signos de obstrucción uretral felina?' }",
+          "decision": "Envía consulta al backend.",
+          "metric": "P07"
+        },
+        {
+          "edge": "e_spa_api",
+          "title": "Filtro PII (RNF03) y Rate Limit",
+          "detail": "pii_filter.py oculta cualquier RUT, teléfono o correo antes de salir.",
+          "payload": "Texto saneado -> [PII_OMITIDO]",
+          "decision": "Protege Ley N° 21.719 antes de tocar IA externa.",
+          "metric": "0 PII"
+        },
+        {
+          "edge": "e_api_rag",
+          "title": "Orquestación en ServicioRAG",
+          "detail": "Llama al adaptador ProveedorIA desacoplado.",
+          "payload": "pregunta_saneada",
+          "decision": "Solicita vector de 1536 dimensiones.",
+          "metric": "Adapter"
+        },
+        {
+          "edge": "e_rag_gem",
+          "title": "Vectorización en Google Gemini API",
+          "detail": "Genera embedding de 1536 dimensiones sin datos personales.",
+          "payload": "gemini-embedding-001 (1536d)",
+          "decision": "Retorna vector numérico de la consulta.",
+          "metric": "~180 ms",
+          "auto_next": true
+        },
+        {
+          "edge": "e_rag_pg",
+          "title": "Búsqueda vectorial HNSW solo en fichas publicadas",
+          "detail": "Evalúa similitud coseno >= 0.75.",
+          "payload": "1 - (embedding <=> query) >= 0.75",
+          "decision": "Si es < 0.75, rechaza al instante sin invocar al LLM (100 % negación).",
+          "metric": ">= 0.75"
+        },
+        {
+          "edge": "e_rag_api",
+          "title": "Validación estricta de cita en Pydantic",
+          "detail": "Verifica que fragmento_id pertenezca al top recuperado.",
+          "payload": "{ cita: '[1] p.142', similitud: 0.8558 }",
+          "decision": "Aprueba salida con 95 % de acierto en evaluación 20Q.",
+          "metric": "3.5 s",
+          "auto_next": true
+        },
+        {
+          "edge": "e_api_spa",
+          "title": "Respuesta citada en P07",
+          "detail": "Despliega respuesta bajo rótulo 'Sugerencia Clínica'.",
+          "payload": "HTTP 200 OK",
+          "decision": "Fin del flujo RAG verificado.",
+          "metric": "OK"
+        }
+      ]
+    },
+    {
+      "id": "sc_seguridad",
+      "view": "overview",
+      "category": "auth_security",
+      "name": "3. Segregación Admin 403 y Bitácora Inmutable",
+      "color": "#ef4444",
+      "description": "Control RBAC estricto y protección de auditoría en PostgreSQL 16.",
+      "steps": [
+        {
+          "edge": "e_adm_spa",
+          "title": "Administrador opera en P08 / P09",
+          "detail": "Gestiona usuarios, carga Excel/CSV SAG (SEC-010) y publica fichas.",
+          "payload": "Rol: administrador",
+          "decision": "Interfaz oculta menú de pacientes y casos clínicos.",
+          "metric": "P08/P09"
+        },
+        {
+          "edge": "e_spa_api",
+          "title": "Bloqueo RBAC ante intento de acceso clínico",
+          "detail": "Cualquier petición del Admin a /pacientes o /casos es bloqueada.",
+          "payload": "GET /api/v1/pacientes",
+          "decision": "Middleware RBAC rechaza con HTTP 403 Forbidden.",
+          "metric": "HTTP 403"
+        },
+        {
+          "edge": "e_api_pg",
+          "title": "Registro en Bitácora Inmutable",
+          "detail": "Inserta evento en tabla auditoria (REVOKE UPDATE/DELETE + trigger).",
+          "payload": "INSERT INTO auditoria (accion, usuario_id, ...)",
+          "decision": "Nadie puede alterar ni borrar el historial de eventos.",
+          "metric": "ACID"
+        },
+        {
+          "edge": "e_api_spa",
+          "title": "Visualización de auditoría en P09",
+          "detail": "El administrador audita eventos sin ver datos médicos de tutores.",
+          "payload": "HTTP 200 (solo bitácora)",
+          "decision": "Cumple Ley N° 21.719 y OWASP ASVS.",
+          "metric": "OK"
+        }
+      ]
+    }
+  ]
+}
